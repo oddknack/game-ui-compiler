@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "launch",
+  "designSize": [360, 640],
+  "background": "#10132b",
+  "assets": [],
+  "elements": [
+    { "id": "card", "role": "panel", "box": [20, 60, 320, 520], "fill": "#202641", "radius": 32 },
+    {
+      "id": "orb",
+      "parent": "card",
+      "role": "icon",
+      "box": [80, 64, 160, 160],
+      "fill": "#67e2cc",
+      "circle": true,
+      "stroke": "#3aa6a0",
+      "strokeWidth": 12
+    },
+    {
+      "id": "number",
+      "parent": "orb",
+      "role": "text",
+      "box": [0, 0, 160, 160],
+      "text": "01",
+      "fontSize": 64,
+      "color": "#121735"
+    },
+    {
+      "id": "label",
+      "role": "title",
+      "box": [20, 330, 320, 60],
+      "text": "Moon Station",
+      "fontSize": 32
+    },
+    {
+      "id": "play",
+      "role": "button",
+      "box": [48, 470, 264, 72],
+      "fill": "#ffcc64",
+      "radius": 24,
+      "text": "Launch",
+      "action": "launch",
+      "color": "#221937"
+    }
+  ]
+}

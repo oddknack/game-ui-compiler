@@ -5,3 +5,5 @@ runs/
 .env*
 *.task.json
 .DS_Store
+examples/assets/*
+!examples/assets/.gitkeep

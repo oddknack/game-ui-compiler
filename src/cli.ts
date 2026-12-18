@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+import { readFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { z } from 'zod'
+import { schema, parse } from './schema.js'
+import { generate, plan } from './plan.js'
+import { build, inspect } from './render.js'
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      provider: { type: 'string' },
+      env: { type: 'string' },
+      submit: { type: 'boolean' },
+      model: { type: 'string' },
+      id: { type: 'string' },
+      help: { type: 'boolean' },
+    },
+  })
+  const [command, file, dir] = positionals
+  if (values.help) {
+    console.log(
+      'game-ui-compiler schema | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
+    )
+    return
+  }
+  if (command === 'schema') {
+    console.log(JSON.stringify(z.toJSONSchema(schema), null, 2))
+    return
+  }
+  if (
+    !file ||
+    !dir ||
+    positionals.length !== 3 ||
+    !['build', 'plan', 'generate'].includes(command ?? '')
+  )
+    throw Error('Use --help for usage')
+  const p = parse(JSON.parse(await readFile(file, 'utf8')))
+  const input = resolve(dirname(file), 'assets'),
+    out = resolve(dir)
+  const jobs = await plan(p, input, out)
+  if (command === 'build') await build(p, input, out)
+  if (command === 'generate') {
+    if (!values.provider) throw Error('Missing --provider')
+    const ids = jobs.filter((j) => !values.id || values.id === j.id).map((j) => j.id)
+    if (values.submit && (!values.id || ids.length !== 1))
+      throw Error('Submit one explicit --id at a time')
+    generate(out, input, ids, values.provider, values.env, !!values.submit, values.model)
+    if (values.submit)
+      await inspect(input, {
+        ...p,
+        screen: { ...p.screen, assets: p.screen.assets.filter((a) => ids.includes(a.id)) },
+      })
+  }
+}
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exitCode = 1
+})

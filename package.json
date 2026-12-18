@@ -1,0 +1,36 @@
+{
+  "name": "game-ui-compiler",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compile game screen layouts to art jobs, interactive previews and QA contracts.",
+  "license": "MIT",
+  "repository": "github:oddknack/game-ui-compiler",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "game-ui-compiler": "./.build/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit && prettier --check .",
+    "format": "prettier --write .",
+    "ui": "node .build/src/cli.js",
+    "test": "node --test .build/test/*.test.js",
+    "verify": "pnpm check && pnpm build && pnpm test",
+    "demo": "pnpm ui build examples/screen.json runs/demo",
+    "package:release": "node .build/scripts/package.js"
+  },
+  "dependencies": {
+    "playwright": "1.66.1",
+    "sharp": "0.35.6",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@11.5.1"
+}
