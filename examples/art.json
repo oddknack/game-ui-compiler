@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "planet",
+  "designSize": [360, 640],
+  "background": "#151735",
+  "assets": [
+    {
+      "id": "moon",
+      "file": "moon.png",
+      "size": [1024, 1024],
+      "transparent": true,
+      "prompt": "A single polished mint crystal moon, circular silhouette, centered, transparent backdrop, no text."
+    }
+  ],
+  "elements": [
+    { "id": "orb", "role": "icon", "asset": "moon", "box": [60, 200, 240, 240], "circle": true }
+  ]
+}
