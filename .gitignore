@@ -1,0 +1,7 @@
+node_modules/
+.build/
+artifacts/
+runs/
+.env*
+*.task.json
+.DS_Store
