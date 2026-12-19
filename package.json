@@ -7,20 +7,21 @@
   "repository": "github:oddknack/game-ui-compiler",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "bun": ">=1.5.0"
   },
   "bin": {
     "game-ui-compiler": "./.build/src/cli.js"
   },
   "scripts": {
-    "build": "tsc",
-    "check": "tsc --noEmit && prettier --check .",
-    "format": "prettier --write .",
-    "ui": "node .build/src/cli.js",
-    "test": "node --test .build/test/*.test.js",
-    "verify": "pnpm check && pnpm build && pnpm test",
-    "demo": "pnpm ui build examples/screen.json runs/demo",
-    "package:release": "node .build/scripts/package.js"
+    "build": "bun build src/cli.ts --target=bun --packages=external --outdir .build/src && bun build src/runtime.ts --target=browser --outdir .build/src",
+    "check": "bun --bun tsc --noEmit && bun --bun prettier --check .",
+    "format": "bun --bun prettier --write .",
+    "test": "bun test --timeout 30000 ./test/*.test.ts",
+    "verify": "bun run check && bun run build && bun run test",
+    "demo": "bun run ui build examples/screen.json runs/demo",
+    "package:release": "bun scripts/package.ts",
+    "ui": "bun .build/src/cli.js",
+    "demo:cycle": "bun scripts/cycle-demo.ts"
   },
   "dependencies": {
     "playwright": "1.66.1",
@@ -30,7 +31,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "prettier": "3.10.3",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "@types/bun": "1.5.0"
   },
-  "packageManager": "pnpm@11.5.1"
+  "packageManager": "bun@1.5.0"
 }

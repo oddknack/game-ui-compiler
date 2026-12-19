@@ -2,20 +2,22 @@
 
 [简体中文](README.zh-CN.md) · [Agent guide](AGENTS.md) · [CI](https://github.com/oddknack/game-ui-compiler/actions)
 
-[v0.2.0](docs/releases/v0.2.0.md) · Build from source with Node 22.13+ and pnpm 11.5.1. For automated cycles, build [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
+[v0.2.0](docs/releases/v0.2.0.md) · Build from source with Bun 1.5.0+. For automated cycles, build [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
 
 Define geometry **before** requesting art. Compile a screen to a wireframe, isolated art jobs, a portable interactive HTML preview, a PNG and a [Game UI QA](https://github.com/oddknack/game-ui-qa) layout. Runs locally. Only the optional generator needs a provider.
 
+This checkout uses Bun. For a tagged archive follow the setup instructions shipped with that version.
+
 ## Try it
 
-Use Node 22.13+ or 24 with pnpm 11.5.1. On Linux add `--with-deps` to the browser install if needed.
+Use Bun 1.5.0+. On Linux add `--with-deps` to the browser install if needed.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm exec playwright install --only-shell chromium
-pnpm build
-pnpm demo
-pnpm verify
+bun install --frozen-lockfile
+bun --bun playwright install --only-shell chromium
+bun run build
+bun run demo
+bun run verify
 ```
 
 Open `runs/demo/preview.html` and press Launch. Listen for `document.addEventListener('ui-action', e => console.log(e.detail.id))` to connect your game. The preview emits events and has no gameplay logic.
@@ -25,11 +27,11 @@ Open `runs/demo/preview.html` and press Launch. Listen for `document.addEventLis
 Author layout and text first. Generate independent sprites and compose the final UI image from those exact inputs. [The sample project](examples/project.json) exercises two states with no provider. All batch and unpack destinations must be fresh directories. A failed build may leave diagnostics. Only consume a successful run.
 
 ```sh
-pnpm ui batch examples/project.json runs/plan-01 --plan-only
-pnpm ui batch examples/project.json runs/build-01
-pnpm ui unpack runs/build-01/launch/atlas/atlas.json runs/restore-01
-pnpm ui schema project > runs/project.schema.json
-pnpm ui schema atlas > runs/atlas.schema.json
+bun run ui batch examples/project.json runs/plan-01 --plan-only
+bun run ui batch examples/project.json runs/build-01
+bun run ui unpack runs/build-01/launch/atlas/atlas.json runs/restore-01
+bun run ui schema project > runs/project.schema.json
+bun run ui schema atlas > runs/atlas.schema.json
 ```
 
 1. List up to 100 screens under `screens`. Each `file` is a relative JSON path under the project directory. Use simple directory names. For a second state, reuse the file, give it a unique `id` and override existing text slots in `text`. Keep art in the screen file's sibling `assets/` folder.
@@ -50,7 +52,7 @@ pnpm ui schema atlas > runs/atlas.schema.json
 
 ## Author a screen
 
-Copy [screen.json](examples/screen.json) into a dedicated project directory. Store PNG, JPEG and WebP inputs under its sibling `assets/`. Use simple filenames without directories. Run `pnpm ui schema > screen.schema.json` for the structural JSON Schema. Planning also checks geometry, IDs and references.
+Copy [screen.json](examples/screen.json) into a dedicated project directory. Store PNG, JPEG and WebP inputs under its sibling `assets/`. Use simple filenames without directories. Run `bun run ui schema > screen.schema.json` for the structural JSON Schema. Planning also checks geometry, IDs and references.
 
 - Set version 1, id, designSize [width, height], background (#RRGGBB or #RRGGBBAA), assets and elements. Optional style text prefixes every generation prompt.
 - Each element has an id, role and box [left, top, width, height] in design pixels. A parent must appear first. Child positions are relative to its top left. Groups are flattened, with global z order and document order for ties. No inherited clipping or transforms. IDs start with a letter, followed by letters, digits, hyphens or underscores.
@@ -59,18 +61,18 @@ Copy [screen.json](examples/screen.json) into a dedicated project directory. Sto
 - The entire stage scales uniformly and centers with letterboxing. Allow space for device insets in your host. Compare screenshots with the same fonts, OS, browser and viewport.
 
 ```sh
-pnpm ui plan examples/screen.json runs/demo
-pnpm ui build examples/screen.json runs/demo
+bun run ui plan examples/screen.json runs/demo
+bun run ui build examples/screen.json runs/demo
 ```
 
 Plan writes wireframe.svg, assets.json, jobs/images.json, copied refs and layout.json (absolute design boxes). Build repeats planning, verifies sizes and nonempty alpha bounds, writes inspection.json and renders preview.html, preview.png and audit.json in Chromium. The audit checks bounds within one design pixel, text overflow and button center hits. Treat nonzero exit as failure even if files exist. Use a clean output directory per revision. Freeze an independently approved layout and reference screenshot for downstream acceptance.
 
 ## Check the rendered design
 
-See [the example](examples/screen.json). Use the matching source checkout of Game UI QA with detail and typography support. Keep independently approved inputs outside the build directory. After `pnpm demo`, supply your own same-size reference as `approved.png`.
+See [the example](examples/screen.json). Use the matching source checkout of Game UI QA with detail and typography support. Keep independently approved inputs outside the build directory. After `bun run demo`, supply your own same-size reference as `approved.png`.
 
 ```sh
-node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png runs/check \
+bun ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png runs/check \
   runs/demo/qa.json --layout runs/demo/layout.json --dom runs/demo/dom.json
 ```
 
@@ -82,14 +84,14 @@ node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png run
 
 ## Optional generate-image adapter
 
-See [art.json](examples/art.json). Supply a trusted local generate.mjs compatible with the jobs CLI. Provider code and credentials are external. A fresh clone can run the demo and plan without either.
+See [art.json](examples/art.json). Supply a trusted local generate.ts compatible with the jobs CLI. Provider code and credentials are external. A fresh clone can run the demo and plan without either.
 
 ```sh
-pnpm ui plan examples/art.json runs/art
-pnpm ui generate examples/art.json runs/art --provider ../generate-image/generate.mjs --id moon
+bun run ui plan examples/art.json runs/art
+bun run ui generate examples/art.json runs/art --provider ../generate-image/generate.ts --id moon
 # Paid request, only after reviewing the plan and dry run
-pnpm ui generate examples/art.json runs/art --provider ../generate-image/generate.mjs --env ../generate-image/.env --id moon --submit
-pnpm ui build examples/art.json runs/art
+bun run ui generate examples/art.json runs/art --provider ../generate-image/generate.ts --env ../generate-image/.env --id moon --submit
+bun run ui build examples/art.json runs/art
 ```
 
 Generated assets require prompt, file equal to id + .png and size [width, height] (64–3840, multiples of 16, aspect at most 3:1). Optional transparent requires visible and transparent pixels. List refs by filename under assets. Use --model to override the provider default. Generation defaults to dry-run. Submission requires one explicit ID. Retain the provider's .task.json receipt to resume with the identical command. For new art use a new ID and file. No automatic billing retries.
@@ -100,9 +102,9 @@ This version compiles authored JSON. It does not infer a design from a screensho
 
 ## From generated sheets to live UI
 
-1. Describe a transparent grid in [slices.json](examples/slices.json). Supply your own images relative to that file. Use row-major IDs. Run `pnpm ui slice slices.json cut-01` and inspect the PNGs and crop coordinates in `cut-01/slices.json`. The cutter looks for fully clear gutters within 35% of one cell of each nominal boundary, treating alpha below 8 as clear by default. Set `alpha` per sheet if needed. It trims the outer margin, keeps aspect ratio and optionally limits width. Check which drawing belongs in each slot. It cannot infer the meaning of an icon.
-2. Place approved files in the screen's `assets/`. Set `slice` to source pixels in top, right, bottom, left order. Set `sliceScale` to design units per source pixel (default 1). For fixed panel sizes, `pnpm ui bake screen.json fixed-01` assembles individual 2× sprites so fractional browser scaling cannot split a panel. Point the project to `fixed-01/screen.json`. Only referenced assets are copied. Store alternate-state assets with their variants. Use fresh directories for both commands.
-3. Add a [target](examples/devices.json) to the project and run `pnpm ui batch project.json build-01`. The compiler renders local references at DPR 1 and projects centered, uniformly scaled layout and detail boxes into each viewport. It does not visit the game. Keep the generated game-suite.json and reference files together outside the implementation directory.
+1. Describe a transparent grid in [slices.json](examples/slices.json). Supply your own images relative to that file. Use row-major IDs. Run `bun run ui slice slices.json cut-01` and inspect the PNGs and crop coordinates in `cut-01/slices.json`. The cutter looks for fully clear gutters within 35% of one cell of each nominal boundary, treating alpha below 8 as clear by default. Set `alpha` per sheet if needed. It trims the outer margin, keeps aspect ratio and optionally limits width. Check which drawing belongs in each slot. It cannot infer the meaning of an icon.
+2. Place approved files in the screen's `assets/`. Set `slice` to source pixels in top, right, bottom, left order. Set `sliceScale` to design units per source pixel (default 1). For fixed panel sizes, `bun run ui bake screen.json fixed-01` assembles individual 2× sprites so fractional browser scaling cannot split a panel. Point the project to `fixed-01/screen.json`. Only referenced assets are copied. Store alternate-state assets with their variants. Use fresh directories for both commands.
+3. Add a [target](examples/devices.json) to the project and run `bun run ui batch project.json build-01`. The compiler renders local references at DPR 1 and projects centered, uniformly scaled layout and detail boxes into each viewport. It does not visit the game. Keep the generated game-suite.json and reference files together outside the implementation directory.
 4. Import the generated runtime.js, agent.json and sprites. Use trusted compiler output. Pass the correct asset URL for each id, provide any custom fonts as `uiFont_<id>` and attach accessible names, localized text, focus styles and game actions. The game owns state and input. Example integration with a positioned, padding-free host with overflow hidden and background #090919:
 
 ```js
@@ -134,23 +136,23 @@ For stateful screens, use `target.storage` with synthetic string key/value pairs
 
 ## Restore, measure and repair
 
-Build both tools with pnpm. Use a Game UI QA checkout with per-screen frame receipts. The offline demonstration creates a temporary local server, a synthetic sprite, an atlas, extracted layers, a design preview and a separate runtime stage. A simulated host style moves the icon by 42 px. The example adapter reads layout failures, restores the affected layer from agent.json and checks both sizes again. The demo fails unless both sizes first fail and then pass. Use a new output directory each time.
+Build both tools with Bun. Use a Game UI QA checkout with per-screen frame receipts. The offline demonstration creates a temporary local server, a synthetic sprite, an atlas, extracted layers, a design preview and a separate runtime stage. A simulated host style moves the icon by 42 px. The example adapter reads layout failures, restores the affected layer from agent.json and checks both sizes again. The demo fails unless both sizes first fail and then pass. Use a new output directory each time.
 
 ```sh
-pnpm build
+bun run build
 QA=../game-ui-qa/dist/cli/index.js
 mkdir -p runs
-node .build/scripts/cycle-demo.js "$QA" runs/first-cycle
-pnpm ui schema workflow
+bun run demo:cycle "$QA" runs/first-cycle
+bun run ui schema workflow
 ```
 
 For a real project, use [examples/workflow.json](examples/workflow.json) with your own local routes. Supply `project` (relative batch manifest), `pairs` (live frames), or both. Static entries need targets unless used as source bundles for a paired run. Only configured targets and pairs count toward acceptance. Each pair uses two different localhost origins. Author the design route from frozen design inputs. Sharing component artwork or a renderer limits which regressions the comparison can detect.
 
 ```sh
-pnpm ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../studio/adapter.js
+bun run ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../studio/adapter.js
 ```
 
-- Without an adapter the runner only measures the game. Pass trusted local Node programs on the command line. They run with your permissions. See [the sample adapter](scripts/example-adapter.ts). The single argument is a request JSON with phase, attempt, IDs, optional bundle directory and prior summary path. Restore mounts layers and binds controls. Repair reads the prior failures and can invoke your own coding agent. Exit nonzero on unknown failures. Never modify the reference, clocks, selectors or limits.
+- Without an adapter the runner only measures the game. Pass trusted local Bun programs on the command line. They run with your permissions. See [the sample adapter](scripts/example-adapter.ts). The single argument is a request JSON with phase, attempt, IDs, optional bundle directory and prior summary path. Restore mounts layers and binds controls. Repair reads the prior failures and can invoke your own coding agent. Exit nonzero on unknown failures. Never modify the reference, clocks, selectors or limits.
 - A project plans missing art first. Add `--provider PATH` for dry runs. Missing art blocks the build. Only after authorization, use a new output and append `--submit --id planet.moon,menu.coin` with exactly the missing owner IDs. Paid generation never repeats during repair. Existing source art is reused. Use `slice` first for external sprite sheets. The batch path packs and re-extracts authored sprites automatically.
 - For live frames, each click advances stepMs. The design clock compensates for a different number of clicks to reach the same simulation time. CSS animation time is relative to the final input. Match the save, browser, fonts and event sequence. Use separate rows for each size and timestamp.
 - Inspect frozen.json, suite.json, round-N/summary.json and cycle.json. Require exit zero, pass, full frames, every expected ID, successful audits, mean at most 1% and changed pixels at most 1%. Repeated failures, invalid evidence or exceeding maxFixes (0–3) block delivery. Rendering a single arbitrary screenshot cannot recover hidden layers, interactions or animation timing.

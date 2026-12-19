@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { cycle, workflow } from './cycle.js'
 import { bake } from './bake.js'
 import { slice, slices } from './slice.js'

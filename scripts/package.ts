@@ -16,7 +16,7 @@ execFileSync('git', [
   'HEAD',
 ])
 const entries = execFileSync('tar', ['tzf', path], { encoding: 'utf8' }).split('\n')
-for (const name of ['LICENSE', 'src/cli.ts', 'pnpm-lock.yaml', 'README.md', 'README.zh-CN.md'])
+for (const name of ['LICENSE', 'src/cli.ts', 'bun.lock', 'README.md', 'README.zh-CN.md'])
   if (!entries.includes('game-ui-compiler/' + name)) throw Error('Missing ' + name)
 await writeFile(
   'artifacts/SHA256SUMS',
