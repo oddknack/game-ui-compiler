@@ -95,3 +95,35 @@ Generated assets require prompt, file equal to id + .png and size [width, height
 ## Scope
 
 This version compiles authored JSON. It does not infer a design from a screenshot, guarantee visual similarity, implement a game engine or export Godot scenes. See [contributing](CONTRIBUTING.md) and [security](SECURITY.md). MIT.
+
+## From generated sheets to live UI
+
+1. Describe a transparent grid in [slices.json](examples/slices.json). Supply your own images relative to that file. Use row-major IDs. Run `pnpm ui slice slices.json cut-01` and inspect the PNGs and crop coordinates in `cut-01/slices.json`. The cutter looks for fully clear gutters within 35% of one cell of each nominal boundary, treating alpha below 8 as clear by default. Set `alpha` per sheet if needed. It trims the outer margin, keeps aspect ratio and optionally limits width. Check which drawing belongs in each slot. It cannot infer the meaning of an icon.
+2. Place approved files in the screen's `assets/`. Set `slice` to source pixels in top, right, bottom, left order. Set `sliceScale` to design units per source pixel (default 1). For fixed panel sizes, `pnpm ui bake screen.json fixed-01` assembles individual 2× sprites so fractional browser scaling cannot split a panel. Point the project to `fixed-01/screen.json`. Only referenced assets are copied. Store alternate-state assets with their variants. Use fresh directories for both commands.
+3. Add a [target](examples/devices.json) to the project and run `pnpm ui batch project.json build-01`. The compiler renders local references at DPR 1 and projects centered, uniformly scaled layout and detail boxes into each viewport. It does not visit the game. Keep the generated game-suite.json and reference files together outside the implementation directory.
+4. Import the generated runtime.js, agent.json and sprites. Use trusted compiler output. Pass the correct asset URL for each id, provide any custom fonts as `uiFont_<id>` and attach accessible names, localized text, focus styles and game actions. The game owns state and input. Example integration with a positioned, padding-free host with overflow hidden and background #090919:
+
+```js
+import { createStage } from './runtime.js'
+
+export function mount(host, data, getAssetURL, labels, onAction) {
+  const ui = createStage(data, getAssetURL, (node, layer) => {
+    if (layer.action) {
+      node.setAttribute('aria-label', labels[layer.action])
+      node.onclick = () => onAction(layer.action)
+    }
+  })
+  host.replaceChildren(ui.stage)
+  const fit = () => ui.fit(host.clientWidth, host.clientHeight)
+  const observer = new ResizeObserver(fit)
+  observer.observe(host)
+  fit()
+  return { layers: ui.layers, dispose: () => observer.disconnect() }
+}
+```
+
+5. Start the real game and run `game-ui-qa suite build-01/game-suite.json report-01` with a QA build supporting reference hashes. The game suite uses data-layer selectors. The separate suite.json exercises previews. Keep the same fonts and browser version, verify state and exercise every action. Mean visible error defaults to 1%. Check changed pixels, worst tiles, detail evidence, target sizes and overflow separately.
+
+Target builds also emit `delivery/files.json` mapping asset IDs to filenames. Ship those files with the runtime. Opaque sprites use lossless WebP and sprites with alpha retain the reference PNG bytes. Re-encoding translucent edges can change browser rounding even when the decoded source colors match.
+
+Use `target.clicks` for an ordered list of selectors from a real launch screen to the target, and `target.changedPct` for a second limit on the fraction of pixels with any visible change, in percent. These fields are passed to Game UI QA. Keep credentials and personal data out of targets.

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sheets": [
+    {
+      "file": "generated/tokens.png",
+      "columns": 2,
+      "ids": ["star", "coin", "clock", "map"],
+      "maxWidth": 192
+    }
+  ]
+}

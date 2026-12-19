@@ -36,6 +36,7 @@ const node = z.strictObject({
   z: z.int().min(0).max(999).optional(),
   asset: id.optional(),
   fit: z.enum(['contain', 'cover']).optional(),
+  sliceScale: z.number().positive().max(16).optional(),
   slice: z.tuple([dim, dim, dim, dim]).optional(),
   circle: z.boolean().optional(),
   radius: z.number().nonnegative().optional(),
@@ -112,9 +113,14 @@ export function parse(raw: unknown) {
     if (x + w > parent[2] + 1e-6 || y + h > parent[3] + 1e-6) throw Error('Outside parent: ' + e.id)
     if (e.circle && w !== h) throw Error('Non-square circle: ' + e.id)
     if (e.asset && !assets.has(e.asset)) throw Error('Unknown asset: ' + e.id)
+    if (e.sliceScale !== undefined && !e.slice) throw Error('Missing source slice: ' + e.id)
+    const scale = e.sliceScale ?? 1
     if (
       e.slice &&
-      (!e.asset || e.fit || e.slice[1] + e.slice[3] >= w || e.slice[0] + e.slice[2] >= h)
+      (!e.asset ||
+        e.fit ||
+        (e.slice[1] + e.slice[3]) * scale >= w ||
+        (e.slice[0] + e.slice[2]) * scale >= h)
     )
       throw Error('Invalid slice: ' + e.id)
     if (e.action && e.role !== 'button') throw Error('Action requires button: ' + e.id)

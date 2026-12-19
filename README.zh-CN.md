@@ -93,3 +93,15 @@ pnpm ui build examples/art.json runs/art
 待生成素材必须有 prompt，file 为 ID 加 .png，size 为宽高数组，每边 64–3840 且为 16 的倍数，最长边不超过短边三倍。transparent 为真时要求同时存在可见和透明像素。refs 填写 assets 目录内的参考图文件名。可用 --model 指定模型。默认只预演，付费提交需明确 --submit 和单个 --id。保留 .task.json 回执，续查时使用相同命令。换图须换 ID 和文件名，工具不自动重试付费提交。
 
 当前版本接受已编写的 JSON，尚不支持截图反推设计、自动保证美术相似度或导出 Godot 场景。项目采用 MIT 许可。见[贡献指南](CONTRIBUTING.md)与[安全说明](SECURITY.md)。
+
+## 从生图到游戏验收
+
+1. 按 [slices.json 示例](examples/slices.json) 描述透明网格图，按从左到右、从上到下填写素材 ID。图片路径相对于清单，需自行提供。运行 `pnpm ui slice slices.json cut-01`，检查独立 PNG 和 `cut-01/slices.json` 的切图坐标。工具在理想分界线左右各 35% 格宽或上下各 35% 格高内寻找透明间隙，默认将 Alpha 低于 8 的像素视为透明，允许单图指定 `alpha`。自动裁掉外围空白并按需等比缩小。请核对图标语义与槽位，程序仅按位置切分。
+2. 把合格素材放入页面的 `assets/`。用 `slice` 按上、右、下、左填写源图切线宽度，`sliceScale` 表示每个源像素对应多少设计单位，默认 1。固定尺寸的面板可用 `pnpm ui bake screen.json fixed-01` 预拼成独立的二倍图，减少浏览器分数缩放产生的接缝。项目清单指向 `fixed-01/screen.json`。只复制实际引用的素材，单独保留其他状态所需的素材。切图和预拼均需使用新目录。
+3. 在工程里配置 [target 示例](examples/devices.json)，运行 `pnpm ui batch project.json build-01`。工具只在本地渲染设计，按 DPR 1、等比居中方式生成每个视口的基准 PNG、布局坐标和局部检查区域。将 game-suite.json 和配套文件一起保存在实施目录之外。
+4. 接入生成的 runtime.js、agent.json 和独立切片。参见[挂载示例](README.md#from-generated-sheets-to-live-ui)。仅加载可信的编译产物。容器需定位、无内边距、隐藏溢出，底色为 #090919。通过素材 ID 解析 URL，自定义字体按 `uiFont_<id>` 加载。游戏负责绑定真实存档、语言、焦点、无障碍名称和操作回调，退出时断开尺寸监听。
+5. 启动真实游戏，用支持基准哈希校验的新版 QA 运行 `game-ui-qa suite build-01/game-suite.json report-01`。游戏验收按 data-layer 定位，suite.json 仅检查预览页。固定浏览器、字体和存档状态，逐一验证交互。整图平均可见色差默认门槛 1%，另看差异像素占比、最差区块、局部细节、触控尺寸和文字溢出。
+
+含 target 的构建还会输出 `delivery/files.json`，按素材 ID 查找交付文件。全不透明图使用无损 WebP，带透明度的图保留基准 PNG 原始字节。透明边缘换格式后，即使解码得到相同颜色，浏览器合成时也可能产生舍入差异。
+
+可用 `target.clicks` 按顺序填写从真实启动页进入目标屏幕的点击选择器，通过 `target.changedPct` 独立限制任意可见变化的像素占比，单位为百分比。两项均传给 Game UI QA 执行。清单内不要填写凭据或个人数据。

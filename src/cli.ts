@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { bake } from './bake.js'
+import { slice, slices } from './slice.js'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -24,7 +26,7 @@ async function main() {
   const [command, file, dir] = positionals
   if (values.help) {
     console.log(
-      'game-ui-compiler schema [project|atlas] | batch PROJECT OUTPUT [--plan-only] | unpack ATLAS OUTPUT | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
+      'game-ui-compiler schema [project|atlas|slices] | bake SCREEN OUTPUT | slice MANIFEST OUTPUT | batch PROJECT OUTPUT [--plan-only] | unpack ATLAS OUTPUT | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
     )
     return
   }
@@ -35,12 +37,24 @@ async function main() {
     else await restore(resolve(file), resolve(dir))
     return
   }
+  if (command === 'bake' && file && dir && positionals.length === 3)
+    return bake(resolve(file), resolve(dir))
+  if (command === 'slice' && file && dir && positionals.length === 3)
+    return slice(resolve(file), resolve(dir))
   if (command === 'schema') {
-    if (dir || (file && file !== 'project' && file !== 'atlas'))
-      throw Error('Use schema [project|atlas]')
+    if (dir || (file && file !== 'project' && file !== 'atlas' && file !== 'slices'))
+      throw Error('Use schema [project|atlas|slices]')
     console.log(
       JSON.stringify(
-        z.toJSONSchema(file === 'project' ? project : file === 'atlas' ? atlasSchema : schema),
+        z.toJSONSchema(
+          file === 'project'
+            ? project
+            : file === 'atlas'
+              ? atlasSchema
+              : file === 'slices'
+                ? slices
+                : schema,
+        ),
         null,
         2,
       ),

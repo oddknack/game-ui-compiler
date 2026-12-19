@@ -1,3 +1,4 @@
+import { deliver } from './delivery.js'
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
@@ -5,6 +6,7 @@ import { pack, unpack } from './atlas.js'
 import { json, plan } from './plan.js'
 import { build } from './render.js'
 import { parse, schema } from './schema.js'
+import { freeze, target } from './targets.js'
 import { gallery } from './review.js'
 
 export const project = z.strictObject({
@@ -14,6 +16,7 @@ export const project = z.strictObject({
       z.strictObject({
         file: z.string().regex(/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.json$/),
         id: schema.shape.id.optional(),
+        target: target.optional(),
         text: z.record(schema.shape.id, z.string().max(500)).optional(),
       }),
     )
@@ -68,14 +71,15 @@ export async function batch(file: string, out: string, planning = false) {
       if (el?.text === undefined) throw Error('Unknown text slot: ' + id)
       el.text = value
     }
-    entries.push({ p: parse(screen), input: join(dirname(source), 'assets') })
+    entries.push({ target: entry.target, p: parse(screen), input: join(dirname(source), 'assets') })
   }
   await fresh(out)
   const results = []
   const queue = []
   const tests = []
+  const games = []
   const targets = new Map<string, { request: string; owner: string }>()
-  for (const { p, input } of entries) {
+  for (const { p, input, target } of entries) {
     const { id, designSize } = p.screen
     const dir = join(out, id)
     const jobs = await plan(p, input, join(dir, 'source'))
@@ -101,6 +105,11 @@ export async function batch(file: string, out: string, planning = false) {
     if (planning) continue
     const atlas = await pack(p, input, join(dir, 'atlas'))
     const result = await reconstruct(join(dir, 'atlas', 'atlas.json'), dir)
+    if (target) {
+      await deliver(p.screen, dir)
+      if (games.length + target.viewports.length > 100) throw Error('Too many game targets')
+      games.push(...(await freeze(p, dir, target)))
+    }
     results.push({ ...result, sheets: atlas.sheets.map((s) => s.file) })
     tests.push({
       id,
@@ -115,6 +124,7 @@ export async function batch(file: string, out: string, planning = false) {
   await json(join(out, 'generation.json'), { version: 1, screens: queue })
   if (!planning) {
     await json(join(out, 'bundle.json'), { version: 1, screens: results })
+    if (games.length) await json(join(out, 'game-suite.json'), { screens: games })
     await json(join(out, 'suite.json'), { baseUrl: 'http://127.0.0.1:4173', screens: tests })
     await writeFile(join(out, 'index.html'), gallery(results))
   }

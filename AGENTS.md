@@ -22,3 +22,10 @@ Review qa.json alongside layout.json. Freeze them with the approved image. Defin
 ## Change the compiler
 
 Use English TypeScript, strict types and pnpm. Keep pure validation separate from filesystem, provider and browser operations. Update both README files, synthetic tests and examples when changing contracts. Run pnpm verify and pnpm demo. Keep real game assets, secrets and run logs out of commits. Use PRs and wait for both Node checks. Do not tag without an explicit release request.
+
+## Production handoff
+
+- Split transparent sheets with `slice` and audit IDs and margins. Missing gutters block delivery. Bake only individual nine-slice controls before freezing a target. Keep originals and receipts.
+- Add target.viewports, target.url and target.ready to each project entry. Keep reference hashes and game-suite.json outside the game. The preview suite cannot establish game fidelity.
+- Mount the generated runtime with trusted data and asset URLs. Retain data-layer on every node. Keep text, scores, selected states, navigation, accessibility and input bound to the game. Never ship a screenshot as a screen.
+- Run the independent game suite on at least two sizes and a non-default save. Report mean, peak, changed pixel share, hash failures and every audit failure. Confirm keyboard and touch activation before acceptance.
