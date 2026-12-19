@@ -5,7 +5,13 @@
   "background": "#10132b",
   "assets": [],
   "elements": [
-    { "id": "card", "role": "panel", "box": [20, 60, 320, 520], "fill": "#202641", "radius": 32 },
+    {
+      "id": "card",
+      "role": "panel",
+      "box": [20, 60, 320, 520],
+      "fill": "#202641",
+      "radius": 32
+    },
     {
       "id": "orb",
       "parent": "card",
@@ -14,7 +20,14 @@
       "fill": "#67e2cc",
       "circle": true,
       "stroke": "#3aa6a0",
-      "strokeWidth": 12
+      "strokeWidth": 12,
+      "checks": [
+        {
+          "kind": "contour",
+          "limit": 15,
+          "tolerancePx": 2
+        }
+      ]
     },
     {
       "id": "number",
@@ -30,7 +43,17 @@
       "role": "title",
       "box": [20, 330, 320, 60],
       "text": "Moon Station",
-      "fontSize": 32
+      "fontSize": 32,
+      "fontWeight": 800,
+      "letterSpacing": 1,
+      "checks": [
+        {
+          "kind": "font-weight",
+          "ink": "light",
+          "limit": 12
+        }
+      ],
+      "avoidOverlapWith": ["play"]
     },
     {
       "id": "play",
@@ -40,7 +63,15 @@
       "radius": 24,
       "text": "Launch",
       "action": "launch",
-      "color": "#221937"
+      "color": "#221937",
+      "checks": [
+        {
+          "kind": "highlight",
+          "region": [30, 0, 204, 10],
+          "threshold": 190,
+          "limit": 25
+        }
+      ]
     }
   ]
 }

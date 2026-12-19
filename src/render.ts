@@ -1,4 +1,4 @@
-import { writeFile, readFile } from 'node:fs/promises'
+import { writeFile, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
@@ -54,10 +54,21 @@ export async function inspect(input: string, { screen: s }: Plan) {
     const bytes = await readFile(path)
     urls.set(a.id, 'data:image/' + format + ';base64,' + bytes.toString('base64'))
   }
-  return { report, urls }
+  const faces = []
+  for (const face of s.fonts ?? []) {
+    const path = await local(input, face.file)
+    if ((await stat(path)).size > 16 * 1024 * 1024) throw Error('Font exceeds 16 MiB: ' + face.id)
+    const bytes = await readFile(path)
+    if (bytes.subarray(0, 4).toString('latin1') !== 'wOF2')
+      throw Error('Expected WOFF2 font: ' + face.id)
+    faces.push(
+      `@font-face{font-family:uiFont_${face.id};font-weight:${face.weight};src:url(data:font/woff2;base64,${bytes.toString('base64')}) format("woff2")}`,
+    )
+  }
+  return { report, urls, faces: faces.join('\n') }
 }
 
-function html({ screen: s, layout }: Plan, urls: Map<string, string>) {
+function html({ screen: s, layout }: Plan, urls: Map<string, string>, faces: string) {
   const [w, h] = s.designSize
   const items = s.elements
     .map((e, i) => {
@@ -67,6 +78,9 @@ function html({ screen: s, layout }: Plan, urls: Map<string, string>) {
         `left:${x}px;top:${y}px;width:${width}px;height:${height}px;z-index:${e.z ?? 0}`,
         `border-radius:${e.circle ? '50%' : (e.radius ?? 0) + 'px'};background-color:${e.fill ?? 'transparent'};color:${e.color ?? '#fff'};font-size:${e.fontSize ?? 24}px`,
       ]
+      if (e.font) style.push('font-family:uiFont_' + e.font, 'font-synthesis:none')
+      if (e.fontWeight !== undefined) style.push('font-weight:' + e.fontWeight)
+      if (e.letterSpacing !== undefined) style.push('letter-spacing:' + e.letterSpacing + 'px')
       if (e.asset) {
         const url = 'url(' + urls.get(e.asset) + ')'
         if (e.slice)
@@ -93,7 +107,7 @@ function html({ screen: s, layout }: Plan, urls: Map<string, string>) {
     })
     .join('\n')
   return `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.id}</title>
-<style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#090919}
+<style>${faces}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#090919}
 main{position:absolute;left:50%;top:50%;width:${w}px;height:${h}px;background:${s.background};transform-origin:center;overflow:hidden}
 main>*{position:absolute;display:grid;place-items:center;white-space:nowrap;font:900 24px/1 system-ui,"PingFang SC",sans-serif;background-position:center;background-repeat:no-repeat;pointer-events:none;border:0;margin:0;padding:0}
 button{pointer-events:auto;cursor:pointer;touch-action:manipulation}
@@ -111,16 +125,19 @@ stage.addEventListener('click',event=>{
 }
 
 export async function build(p: Plan, input: string, out: string) {
-  const { urls, report } = await inspect(input, p)
+  const { urls, report, faces } = await inspect(input, p)
   await json(join(out, 'inspection.json'), report)
   const file = join(out, 'preview.html')
-  await writeFile(file, html(p, urls))
+  await writeFile(file, html(p, urls, faces))
   const [width, height] = p.screen.designSize
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({ viewport: { width, height } })
     await page.goto(pathToFileURL(file).href)
-    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(async () => {
+      await Promise.all([...document.fonts].map((face) => face.load()))
+      await document.fonts.ready
+    })
     await page.evaluate(async () => {
       const urls = new Set(
         Array.from(document.querySelectorAll('main>*'), (el) => {
@@ -143,6 +160,15 @@ export async function build(p: Plan, input: string, out: string) {
         elements.map((e) => {
           const el = document.querySelector<HTMLElement>(e.selector)!
           const r = el.getBoundingClientRect()
+          const style = getComputedStyle(el)
+          const typography = {
+            fontFamily: style.fontFamily,
+            fontWeight: style.fontWeight,
+            fontSize: style.fontSize,
+            lineHeight: style.lineHeight,
+            letterSpacing: style.letterSpacing,
+            webkitTextStrokeWidth: style.webkitTextStrokeWidth,
+          }
           const actual = [r.x, r.y, r.width, r.height]
           const overflow =
             el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
@@ -151,6 +177,15 @@ export async function build(p: Plan, input: string, out: string) {
             document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== el
           return {
             id: e.id,
+            selector: e.selector,
+            typography,
+            overflowX: el.scrollWidth > el.clientWidth + 1,
+            overflowY: el.scrollHeight > el.clientHeight + 1,
+            visible:
+              r.width > 0 &&
+              r.height > 0 &&
+              style.visibility !== 'hidden' &&
+              Number(style.opacity) > 0,
             actual,
             overflow,
             blocked,
@@ -160,6 +195,18 @@ export async function build(p: Plan, input: string, out: string) {
       p.layout.elements,
     )
     await json(join(out, 'audit.json'), results)
+    // Geometry evidence only. The browser QA tool runs its own interaction audit.
+    await json(join(out, 'dom.json'), {
+      url: 'preview.html',
+      viewport: [width, height],
+      dpr: 1,
+      elements: Object.fromEntries(
+        results.map(({ selector, actual, visible, overflowX, overflowY, typography }) => [
+          selector,
+          { selector, box: actual, visible, overflowX, overflowY, typography },
+        ]),
+      ),
+    })
     await page.screenshot({ path: join(out, 'preview.png') })
     const failures = results.filter((r) => !r.pass)
     if (failures.length)

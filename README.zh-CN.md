@@ -35,6 +35,20 @@ pnpm ui build examples/screen.json runs/demo
 
 plan 输出 wireframe.svg、assets.json、jobs/images.json、参考图副本和绝对设计坐标 layout.json。build 重新规划，检查尺寸与透明边界，写入 inspection.json，再用 Chromium 生成 preview.html、preview.png 和 audit.json。验收检查位置和尺寸误差是否在 1 个设计像素内、文字是否溢出、按钮中心能否点击。退出码非零时，即使已有文件也应判失败。每个修订使用独立输出目录。下游验收应单独冻结已批准的参考图和布局。
 
+## 验证渲染结果
+
+参照[示例](examples/screen.json)，使用支持局部检查和字体校验的 Game UI QA 源码版。独立审核的参考图和已验收的契约应放在构建目录之外。运行 `pnpm demo` 后，准备同尺寸的 `approved.png`。
+
+```sh
+node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png runs/check \
+  runs/demo/qa.json --layout runs/demo/layout.json --dom runs/demo/dom.json
+```
+
+- 规划阶段输出 `qa.json` 和 `layout.json`。构建阶段还会把实测位置和浏览器计算出的字体属性写入 `dom.json`。命中区域和越界结果见 `audit.json`。验收真实游戏时要重新采集游戏自己的 DOM。
+- `avoidOverlapWith` 填需避让的元素 ID，允许边缘接触。检查默认覆盖整个元素。`region` 是元素内部的 [左, 上, 宽, 高]，以设计像素计，编译器会累加父级偏移。可为像素、轮廓、可见字重、高光分别设百分比上限 `limit`，每页最多 256 项。
+- 将有授权的 WOFF2 放入 `assets/`，在顶层声明 `"fonts":[{"id":"heading","file":"heading.woff2","weight":700}]`，文字元素设置 `"font":"heading"`。显式 `fontWeight` 必须与所选字体一致。字号与字距 `letterSpacing` 都使用设计像素。预览会嵌入字体，分享前请核对字符覆盖和再分发授权。
+- 修改实现之前先固定验收契约。用同一张预览图自比不能证明还原了原稿。
+
 ## 接入 generate-image
 
 参考 [art.json](examples/art.json)。需另备可信的、兼容任务清单接口的 generate.mjs 和服务凭据。演示和规划无需生图服务。

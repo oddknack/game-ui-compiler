@@ -10,7 +10,7 @@ export async function local(folder: string, file: string) {
   if (dirname(path) !== (await realpath(folder))) throw Error('Asset escapes input folder')
   return path
 }
-export async function plan({ screen: s, layout }: Plan, input: string, out: string) {
+export async function plan({ screen: s, layout, options }: Plan, input: string, out: string) {
   await mkdir(join(out, 'jobs'), { recursive: true })
   await mkdir(join(out, 'refs'), { recursive: true })
   const jobs = s.assets
@@ -43,6 +43,7 @@ export async function plan({ screen: s, layout }: Plan, input: string, out: stri
     await copyFile(await local(input, f), join(out, 'refs', f))
   await json(join(out, 'jobs/images.json'), { jobs })
   await json(join(out, 'layout.json'), layout)
+  await json(join(out, 'qa.json'), options)
   await json(join(out, 'assets.json'), s.assets)
   const [w, h] = s.designSize
   const svg = layout.elements

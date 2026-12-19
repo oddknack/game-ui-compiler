@@ -10,6 +10,8 @@
 6. Compare the independent approved layout with actual DOM boxes in Game UI QA. Normalize coordinates to the stage, excluding letterboxing. Inspect the original reference separately. Report device sizes, error counts, artifact paths and unresolved visual differences.
 7. For repairs, adjust only the offending asset, geometry or renderer. Retry at most three times without paid regeneration. Stop on unchanged failures. Never rewrite expected data to make checks pass.
 
+Review qa.json alongside layout.json. Freeze them with the approved image. Define checks in element-local coordinates and reserve explicit peers with avoidOverlapWith. Compare actual dom.json with that frozen layout and inspect fallback glyphs separately.
+
 ## Change the compiler
 
 Use English TypeScript, strict types and pnpm. Keep pure validation separate from filesystem, provider and browser operations. Update both README files, synthetic tests and examples when changing contracts. Run pnpm verify and pnpm demo. Keep real game assets, secrets and run logs out of commits. Use PRs and wait for both Node checks. Do not tag without an explicit release request.

@@ -35,6 +35,20 @@ pnpm ui build examples/screen.json runs/demo
 
 Plan writes wireframe.svg, assets.json, jobs/images.json, copied refs and layout.json (absolute design boxes). Build repeats planning, verifies sizes and nonempty alpha bounds, writes inspection.json and renders preview.html, preview.png and audit.json in Chromium. The audit checks bounds within one design pixel, text overflow and button center hits. Treat nonzero exit as failure even if files exist. Use a clean output directory per revision. Freeze an independently approved layout and reference screenshot for downstream acceptance.
 
+## Check the rendered design
+
+See [the example](examples/screen.json). Use the matching source checkout of Game UI QA with detail and typography support. Keep independently approved inputs outside the build directory. After `pnpm demo`, supply your own same-size reference as `approved.png`.
+
+```sh
+node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png runs/check \
+  runs/demo/qa.json --layout runs/demo/layout.json --dom runs/demo/dom.json
+```
+
+- Plan writes `qa.json` and `layout.json`. Build also writes `dom.json` with measured boxes and computed type. Use `audit.json` for the compiler's hit and bounds checks. For a live game, measure the game's own DOM.
+- Set `avoidOverlapWith` to peer IDs. Touching edges are valid. A check uses the whole element unless `region` provides local [x, y, width, height] in design pixels. The compiler adds parent offsets. Set a percentage `limit` for each of `pixels`, `contour`, `font-weight` and `highlight`. Up to 256 checks fit in a plan.
+- For consistent type, put a licensed WOFF2 in `assets/`, declare `"fonts":[{"id":"heading","file":"heading.woff2","weight":700}]` and add `"font":"heading"` to a text element. Each face has one weight. Explicit `fontWeight` must agree with the face. Sizes and `letterSpacing` use design pixels. The preview embeds the font. Verify glyph coverage and redistribution rights before sharing.
+- Freeze approved contracts before changing the implementation. A preview compared to itself cannot establish fidelity to a separate design.
+
 ## Optional generate-image adapter
 
 See [art.json](examples/art.json). Supply a trusted local generate.mjs compatible with the jobs CLI. Provider code and credentials are external. A fresh clone can run the demo and plan without either.
