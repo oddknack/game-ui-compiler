@@ -33,3 +33,11 @@ Use English TypeScript, strict types and pnpm. Keep pure validation separate fro
 ## Automated cycles
 
 Use `pnpm ui schema workflow` and examples/workflow.json. Run the offline cycle demo in README before integrating a new adapter. Keep private inputs, saves, URLs, job receipts and outputs outside public commits. Check owner IDs and authorization before any submission. Use separate local origins for design and game. Frame receipts and hashes must match. A static bundle without a target has no acceptance score. Scope the adapter to the implementation, keep gameplay and data bindings intact, and stop if a safe targeted edit is unavailable. Report both the original and final results, all missing states and any shared rendering code.
+
+### Handoff checklist · 交接清单
+
+1. Pair Compiler v0.2.0 with QA v0.6.0. Run the offline demo from [the release notes](docs/releases/v0.2.0.md). Require two failed viewports followed by two passes. Use a new output path for every run.
+2. Run `pnpm ui cycle WORKFLOW OUT --qa PATH` with a trusted QA CLI. Add `--adapter PATH` only for authorized implementation changes. For every requested viewport verify IDs, full-frame coverage, frame receipts and SHA-256 references. Record cycle.json and the final round summary.
+3. Use a host-specific functional test for input and persistence. Record any uncertainty caused by shared rendering code.
+
+先运行[离线演示](docs/releases/v0.2.0.md)，确认两个尺寸均先失败再通过。每次使用新输出目录。默认只测游戏，获准修改后才传入项目适配器。核对每个尺寸的状态编号、完整画面、定帧回执和参考哈希，交付 cycle.json 与末轮摘要。单独验证交互和存档，注明两端共用组件可能遗漏的问题。遇到付费任务状态不明、参考变化或修复停滞时，保留证据并停止。

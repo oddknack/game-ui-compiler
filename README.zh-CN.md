@@ -2,6 +2,8 @@
 
 [English](README.md) · [Agent 操作说明](AGENTS.md) · [持续集成](https://github.com/oddknack/game-ui-compiler/actions)
 
+[v0.2.0](docs/releases/v0.2.0.md) · 使用 Node 22.13+ 和 pnpm 11.5.1 从源码构建。在相邻目录构建 [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) 后，可运行[离线自动修复演示](#自动还原检测和修复)。
+
 **先确定布局，再生成素材。** 通过一份页面 JSON 输出线框图、独立生图任务、可交互的离线 HTML、PNG 和 [Game UI QA](https://github.com/oddknack/game-ui-qa) 布局。除了可选的生图服务，工具在本机运行。
 
 ## 快速开始

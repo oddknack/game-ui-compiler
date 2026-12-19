@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md) · [Agent guide](AGENTS.md) · [CI](https://github.com/oddknack/game-ui-compiler/actions)
 
+[v0.2.0](docs/releases/v0.2.0.md) · Build from source with Node 22.13+ and pnpm 11.5.1. For automated cycles, build [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
+
 Define geometry **before** requesting art. Compile a screen to a wireframe, isolated art jobs, a portable interactive HTML preview, a PNG and a [Game UI QA](https://github.com/oddknack/game-ui-qa) layout. Runs locally. Only the optional generator needs a provider.
 
 ## Try it

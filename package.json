@@ -1,6 +1,6 @@
 {
   "name": "game-ui-compiler",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Compile game screen layouts to art jobs, interactive previews and QA contracts.",
   "license": "MIT",
