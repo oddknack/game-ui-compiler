@@ -117,10 +117,12 @@ test('exports local regions in absolute reference space and reserves later contr
   assert.equal(options.exactSize, true)
   assert.deepEqual(options.rules.checks[0].box, [14, 15, 60, 17])
   const expected = (await load('layout')).elements[1]
+  assert.equal(expected.noOverflow, 'both')
   assert.deepEqual(expected.avoidOverlapWith, ['btn'])
   const actual = (await load('dom')).elements[expected.selector]
   for (const [key, value] of Object.entries(expected.typography))
     assert.equal(actual.typography[key], value)
+  assert.ok(actual.overflowPx.every((n: number) => n <= 1))
   assert.equal(actual.typography.fontWeight, '700')
   assert.equal(actual.typography.letterSpacing, '1px')
   assert.deepEqual(actual.box, [12, 14, 90, 20])

@@ -179,6 +179,10 @@ export async function build(p: Plan, input: string, out: string) {
             id: e.id,
             selector: e.selector,
             typography,
+            overflowPx: [
+              Math.max(0, el.scrollWidth - el.clientWidth),
+              Math.max(0, el.scrollHeight - el.clientHeight),
+            ],
             overflowX: el.scrollWidth > el.clientWidth + 1,
             overflowY: el.scrollHeight > el.clientHeight + 1,
             visible:
@@ -201,10 +205,12 @@ export async function build(p: Plan, input: string, out: string) {
       viewport: [width, height],
       dpr: 1,
       elements: Object.fromEntries(
-        results.map(({ selector, actual, visible, overflowX, overflowY, typography }) => [
-          selector,
-          { selector, box: actual, visible, overflowX, overflowY, typography },
-        ]),
+        results.map(
+          ({ selector, actual, visible, overflowX, overflowY, overflowPx, typography }) => [
+            selector,
+            { selector, box: actual, visible, overflowX, overflowY, overflowPx, typography },
+          ],
+        ),
       ),
     })
     await page.screenshot({ path: join(out, 'preview.png') })

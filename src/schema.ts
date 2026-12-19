@@ -132,6 +132,7 @@ export function parse(raw: unknown) {
         return {
           id: e.id,
           ...(e.avoidOverlapWith ? { avoidOverlapWith: e.avoidOverlapWith } : {}),
+          ...(e.text !== undefined ? { noOverflow: 'both' as const } : {}),
           ...(expected ? { typography: expected } : {}),
           role: e.role,
           selector: '#ui-' + e.id,

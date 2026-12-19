@@ -45,6 +45,7 @@ node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png run
 ```
 
 - 规划阶段输出 `qa.json` 和 `layout.json`。构建阶段还会把实测位置和浏览器计算出的字体属性写入 `dom.json`。命中区域和越界结果见 `audit.json`。验收真实游戏时要重新采集游戏自己的 DOM。
+- 文字元素会在 QA 布局中输出 `"noOverflow":"both"`。`dom.json` 记录横纵方向超出的 CSS 像素数，允许 1 像素的舍入误差。
 - `avoidOverlapWith` 填需避让的元素 ID，允许边缘接触。检查默认覆盖整个元素。`region` 是元素内部的 [左, 上, 宽, 高]，以设计像素计，编译器会累加父级偏移。可为像素、轮廓、可见字重、高光分别设百分比上限 `limit`，每页最多 256 项。
 - 将有授权的 WOFF2 放入 `assets/`，在顶层声明 `"fonts":[{"id":"heading","file":"heading.woff2","weight":700}]`，文字元素设置 `"font":"heading"`。显式 `fontWeight` 必须与所选字体一致。字号与字距 `letterSpacing` 都使用设计像素。预览会嵌入字体，分享前请核对字符覆盖和再分发授权。
 - 修改实现之前先固定验收契约。用同一张预览图自比不能证明还原了原稿。

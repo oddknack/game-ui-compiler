@@ -45,6 +45,7 @@ node ../game-ui-qa/dist/cli/index.js scan approved.png runs/demo/preview.png run
 ```
 
 - Plan writes `qa.json` and `layout.json`. Build also writes `dom.json` with measured boxes and computed type. Use `audit.json` for the compiler's hit and bounds checks. For a live game, measure the game's own DOM.
+- Text elements export `"noOverflow":"both"` in the QA layout. Check the measured horizontal and vertical CSS pixel excess in `dom.json`. The renderer allows one pixel of rounding.
 - Set `avoidOverlapWith` to peer IDs. Touching edges are valid. A check uses the whole element unless `region` provides local [x, y, width, height] in design pixels. The compiler adds parent offsets. Set a percentage `limit` for each of `pixels`, `contour`, `font-weight` and `highlight`. Up to 256 checks fit in a plan.
 - For consistent type, put a licensed WOFF2 in `assets/`, declare `"fonts":[{"id":"heading","file":"heading.woff2","weight":700}]` and add `"font":"heading"` to a text element. Each face has one weight. Explicit `fontWeight` must agree with the face. Sizes and `letterSpacing` use design pixels. The preview embeds the font. Verify glyph coverage and redistribution rights before sharing.
 - Freeze approved contracts before changing the implementation. A preview compared to itself cannot establish fidelity to a separate design.
