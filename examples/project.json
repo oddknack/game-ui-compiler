@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "screens": [
+    { "file": "screen.json" },
+    {
+      "file": "screen.json",
+      "id": "resume",
+      "text": { "label": "Next stop", "play": "Resume", "number": "02" }
+    }
+  ]
+}

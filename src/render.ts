@@ -1,5 +1,7 @@
+import { handoff } from './handoff.js'
+import { inspector } from './review.js'
 import { writeFile, readFile, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { chromium } from 'playwright'
@@ -127,6 +129,15 @@ stage.addEventListener('click',event=>{
 export async function build(p: Plan, input: string, out: string) {
   const { urls, report, faces } = await inspect(input, p)
   await json(join(out, 'inspection.json'), report)
+  const data = handoff(p, report)
+  await json(join(out, 'agent.json'), data)
+  await writeFile(
+    join(out, 'inspect.html'),
+    inspector(
+      data,
+      resolve(input) === resolve(out, 'assets') ? undefined : Object.fromEntries(urls),
+    ),
+  )
   const file = join(out, 'preview.html')
   await writeFile(file, html(p, urls, faces))
   const [width, height] = p.screen.designSize

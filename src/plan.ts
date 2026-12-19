@@ -1,3 +1,4 @@
+import { handoff } from './handoff.js'
 import { realpathSync } from 'node:fs'
 import { mkdir, writeFile, copyFile, realpath } from 'node:fs/promises'
 import { join, resolve, dirname } from 'node:path'
@@ -42,6 +43,7 @@ export async function plan({ screen: s, layout, options }: Plan, input: string, 
   for (const f of new Set(s.assets.flatMap((a) => a.refs ?? [])))
     await copyFile(await local(input, f), join(out, 'refs', f))
   await json(join(out, 'jobs/images.json'), { jobs })
+  await json(join(out, 'agent.json'), handoff({ screen: s, layout, options }))
   await json(join(out, 'layout.json'), layout)
   await json(join(out, 'qa.json'), options)
   await json(join(out, 'assets.json'), s.assets)

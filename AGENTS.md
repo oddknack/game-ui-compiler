@@ -12,6 +12,13 @@
 
 Review qa.json alongside layout.json. Freeze them with the approved image. Define checks in element-local coordinates and reserve explicit peers with avoidOverlapWith. Compare actual dom.json with that frozen layout and inspect fallback glyphs separately.
 
+## Batch handoff protocol
+
+1. Read the project manifest. Create a screen specification and named text variants before art. Plan with `pnpm ui batch PROJECT OUT --plan-only`. Inspect generation.json, source/agent.json, wireframe.svg and the jobs for each owner. Resolve shared-output conflicts. A reuse entry costs no additional generation.
+2. Approve each sprite independently. Keep backgrounds free of controls and edit text through data. Run `pnpm ui batch PROJECT NEW_OUT`. Require exit zero, bundle.json and an audit for every page.
+3. Read layers in agent.json back to front. Use the absolute box once or compose localBox through the parent chain. Preserve aspect ratio, clipping, font files, action IDs, and the distinction between drawBox, alphaBox and hitBox. Never infer positions from preview.png when the data exists.
+4. Deliver atlas/ or the runtime screen and cut assets. Restore in a new directory with `pnpm ui unpack ATLAS_JSON NEW_OUT`. Compare the two rendered PNGs on the same browser with strict QA. Test button events and use the independent game captures for fidelity decisions. Record the build ID, viewport, font environment, uncovered states and any differences.
+
 ## Change the compiler
 
 Use English TypeScript, strict types and pnpm. Keep pure validation separate from filesystem, provider and browser operations. Update both README files, synthetic tests and examples when changing contracts. Run pnpm verify and pnpm demo. Keep real game assets, secrets and run logs out of commits. Use PRs and wait for both Node checks. Do not tag without an explicit release request.

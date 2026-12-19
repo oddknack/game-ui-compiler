@@ -18,6 +18,34 @@ pnpm verify
 
 Open `runs/demo/preview.html` and press Launch. Listen for `document.addEventListener('ui-action', e => console.log(e.detail.id))` to connect your game. The preview emits events and has no gameplay logic.
 
+## Build a screen library
+
+Author layout and text first. Generate independent sprites and compose the final UI image from those exact inputs. [The sample project](examples/project.json) exercises two states with no provider. All batch and unpack destinations must be fresh directories. A failed build may leave diagnostics. Only consume a successful run.
+
+```sh
+pnpm ui batch examples/project.json runs/plan-01 --plan-only
+pnpm ui batch examples/project.json runs/build-01
+pnpm ui unpack runs/build-01/launch/atlas/atlas.json runs/restore-01
+pnpm ui schema project > runs/project.schema.json
+pnpm ui schema atlas > runs/atlas.schema.json
+```
+
+1. List up to 100 screens under `screens`. Each `file` is a relative JSON path under the project directory. Use simple directory names. For a second state, reuse the file, give it a unique `id` and override existing text slots in `text`. Keep art in the screen file's sibling `assets/` folder.
+2. Review `generation.json` before generating. Each screen gets a wireframe, an agent contract and isolated generation jobs under `source/`. For requests targeting the same file, identical prompts and parameters share an owner. The owner lists the job. Other states list it under `reuse`. Resolve conflicts before spending. Use the provider adapter below for missing inputs. Batch never submits a paid request.
+3. Build packs PNG sheets and immediately slices them back into independent PNGs. The browser renders from these slices. Open `index.html`, choose **Inspect**, then select a layer to see the source sprite and its design coordinates. **Play** opens the portable interactive preview. Keep fonts and art licensed. Keep the private source directory out of public exports.
+4. To hand off, copy a screen's entire `atlas/` directory including its manifest, sheets and optional WOFF2 files. Unpack needs no source project or generator. Alternatively give an implementation agent `screen.json`, `assets/`, `agent.json`, `layout.json`, `qa.json` and an independently approved reference. Use `screen.json` for recompilation.
+
+| File               | Purpose                                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent.json`       | Resolved draw order, absolute box, parent-local box, text, action, hit bounds, asset usage and typography. After build, nonsliced sprites have a centered drawBox and pre-clip alphaBox at alpha ≥ 8.                                                               |
+| `atlas/atlas.json` | Runtime screen and source sheet rectangles in image pixels. Each frame has an ID and an RGBA digest.                                                                                                                                                                |
+| `slices.json`      | Measured checksums of extracted sprites. Pixel integrity is checked separately from art quality.                                                                                                                                                                    |
+| `suite.json`       | Browser recapture manifest for Game UI QA. Serve the completed output directory on 127.0.0.1 port 4173. This checks the compiled preview against a second capture. For game acceptance supply the real app routes, selectors, saved states and approved references. |
+
+**Coordinates.** Boxes are [left, top, width, height]. With viewport W × H and design w × h, use `s = min(W/w, H/h)`, then add the centered origin `[(W-w*s)/2, (H-h*s)/2]` to positions scaled by s. Use absolute boxes once. Clip cover images to the element and preserve corner radii. Respect nine-slice insets independently. Keep text and state separate from artwork.
+
+**Importing sheets.** Use `schema atlas` for another producer. Include a runtime screen with one sized `<id>.png` per sprite and no prompts or references. Give each PNG sheet a filename, size and nonoverlapping frames with unique IDs and integer boxes. The importer accepts optional `rgbaSha256` values. A missing digest cannot verify prior pixel identity. Place WOFF2 files beside the manifest. Limits are 32 million pixels per sheet and 128 million per screen. PNG conversion preserves decoded sRGB RGBA samples. Browser decoding of the original JPEG or WebP may differ slightly. A flat screenshot cannot recover occluded pixels, effects or editable labels.
+
 ## Author a screen
 
 Copy [screen.json](examples/screen.json) into a dedicated project directory. Store PNG, JPEG and WebP inputs under its sibling `assets/`. Use simple filenames without directories. Run `pnpm ui schema > screen.schema.json` for the structural JSON Schema. Planning also checks geometry, IDs and references.

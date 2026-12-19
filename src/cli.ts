@@ -5,6 +5,8 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { schema, parse } from './schema.js'
 import { generate, plan } from './plan.js'
+import { batch, project, restore } from './batch.js'
+import { atlasSchema } from './atlas.js'
 import { build, inspect } from './render.js'
 async function main() {
   const { positionals, values } = parseArgs({
@@ -13,6 +15,7 @@ async function main() {
       provider: { type: 'string' },
       env: { type: 'string' },
       submit: { type: 'boolean' },
+      'plan-only': { type: 'boolean' },
       model: { type: 'string' },
       id: { type: 'string' },
       help: { type: 'boolean' },
@@ -21,12 +24,27 @@ async function main() {
   const [command, file, dir] = positionals
   if (values.help) {
     console.log(
-      'game-ui-compiler schema | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
+      'game-ui-compiler schema [project|atlas] | batch PROJECT OUTPUT [--plan-only] | unpack ATLAS OUTPUT | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
     )
     return
   }
+  if (values['plan-only'] && command !== 'batch') throw Error('--plan-only requires batch')
+  if (values.submit && command !== 'generate') throw Error('--submit requires generate')
+  if ((command === 'batch' || command === 'unpack') && file && dir && positionals.length === 3) {
+    if (command === 'batch') await batch(resolve(file), resolve(dir), values['plan-only'])
+    else await restore(resolve(file), resolve(dir))
+    return
+  }
   if (command === 'schema') {
-    console.log(JSON.stringify(z.toJSONSchema(schema), null, 2))
+    if (dir || (file && file !== 'project' && file !== 'atlas'))
+      throw Error('Use schema [project|atlas]')
+    console.log(
+      JSON.stringify(
+        z.toJSONSchema(file === 'project' ? project : file === 'atlas' ? atlasSchema : schema),
+        null,
+        2,
+      ),
+    )
     return
   }
   if (

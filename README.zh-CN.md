@@ -18,6 +18,34 @@ pnpm verify
 
 打开 `runs/demo/preview.html`，点击 Launch。宿主可通过 `document.addEventListener('ui-action', e => console.log(e.detail.id))` 监听动作。预览只发事件，游戏逻辑由宿主实现。
 
+## 批量生成和还原页面
+
+先确定页面布局和文字，再生成独立素材。最终 UI 图由这些素材和数据合成。[批量示例](examples/project.json) 无需生图服务即可体验两个状态。批量构建和解包都要使用新的目录，失败时保留诊断记录，只交付执行成功的版本。
+
+```sh
+pnpm ui batch examples/project.json runs/plan-01 --plan-only
+pnpm ui batch examples/project.json runs/build-01
+pnpm ui unpack runs/build-01/launch/atlas/atlas.json runs/restore-01
+pnpm ui schema project > runs/project.schema.json
+pnpm ui schema atlas > runs/atlas.schema.json
+```
+
+1. 在 `screens` 中列出最多 100 个页面。`file` 是项目目录内的相对路径。每个页面的素材放在同级 `assets/`。同一页可以用新的 `id` 和 `text` 覆盖已有文字，批量验证不同进度和语言。
+2. 先看 `generation.json` 和各页面 `source/` 里的线框图、Agent 数据与独立生图任务。写入同一文件且参数相同的任务会指定一个负责人，其余状态通过 `reuse` 引用。参数冲突会报错。缺图时用下文的生图适配器。批量命令本身不会提交付费任务。
+3. 编译器把素材排入 PNG 图集，再按坐标切回独立 PNG，用实际切片渲染页面。打开 `index.html`，点击 **Inspect**，选择图层可查看数据、下载对应素材。**Play** 打开可点击预览。公开交付前核对素材和字体授权，避免把私有提示词和参考图一起公开。
+4. 交接时只需复制整个 `atlas/`，包含清单、图集和可选的 WOFF2 字体。解包不需要原工程和生图服务。也可以直接把 `screen.json`、`assets/`、`agent.json`、`layout.json`、`qa.json` 和已审核参考图交给实现 Agent。重新编译时使用 `screen.json`。
+
+| 文件               | 用途                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent.json`       | 包含绘制顺序、绝对坐标、父级内坐标、文字、动作、点击范围和素材引用。构建后，非九宫格素材还包含等比缩放后的 drawBox 和裁切前透明度 ≥ 8 的 alphaBox。 |
+| `atlas/atlas.json` | 运行时页面、图集源像素坐标、各切片 ID 和 RGBA 校验值。                                                                                              |
+| `slices.json`      | 实际切出的素材校验值。像素完整性和美术还原度分开验收。                                                                                              |
+| `suite.json`       | 将输出目录在本机 127.0.0.1 的 4173 端口提供静态服务后，可用 Game UI QA 独立重拍预览。验收真实游戏需要替换为游戏路由、选择器、存档和独立定稿。       |
+
+**坐标换算**　所有矩形采用 [左, 上, 宽, 高]。视口 W × H、设计稿 w × h，统一缩放系数 `s = min(W/w, H/h)`。位置乘以 s 后加上居中偏移 `[(W-w*s)/2, (H-h*s)/2]`。使用绝对坐标时不要再次叠加父级位置。cover 模式要按元素裁切，保留圆角和九宫格边距。文字和业务状态保持独立。
+
+**外部图集**　先运行 `schema atlas` 查看结构。在运行时页面中为每个素材声明带尺寸的 `<id>.png`，移除提示词与参考图字段。每张 PNG 图集写明文件名、尺寸和互不重叠的整数切片框，ID 必须唯一。外部图集可选填 `rgbaSha256`，省略时无法验证切片和原件的像素一致性。字体与图集清单同级。单张上限 3200 万像素，每页共 1.28 亿像素。图集保留解码后的 sRGB RGBA，和浏览器直接解码原始 WebP 或 JPEG 可能有微小差异。单张扁平截图无法提供被遮挡的像素、分层特效和可编辑文字。
+
 ## 设计页面
 
 把 [screen.json](examples/screen.json) 复制到独立项目目录。PNG、JPEG 或 WebP 放在 JSON 同级的 `assets/` 下，文件名不含路径。用 `pnpm ui schema > screen.schema.json` 导出结构定义。规划阶段还会检查几何约束、标识和引用。
