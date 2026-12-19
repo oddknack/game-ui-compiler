@@ -107,3 +107,23 @@ pnpm ui build examples/art.json runs/art
 可用 `target.clicks` 按顺序填写从真实启动页进入目标屏幕的点击选择器，通过 `target.changedPct` 独立限制任意可见变化的像素占比，单位为百分比。两项均传给 Game UI QA 执行。清单内不要填写凭据或个人数据。
 
 不同进度的画面可在 `target.storage` 中添加模拟存档，键值均为字符串。用 `target.timeoutMs` 配置等待时长。这些字段会写入游戏验收清单，禁止填入真实玩家存档或登录令牌。
+
+## 自动还原、检测和修复
+
+先用 pnpm 构建两个工具。Game UI QA 需要支持逐场景定帧并在摘要返回参数。离线演示会启动本机服务，生成测试图标，合成图集后重新切出素材，编译设计稿并在独立页面挂载运行时。模拟宿主样式将图标左移 42 像素。适配器从布局失败项找到图层，按 agent.json 复位并复检。只有两种尺寸均先失败、修复后均通过，演示才会成功。每次使用新目录。
+
+```sh
+pnpm build
+QA=../game-ui-qa/dist/cli/index.js
+mkdir -p runs
+node .build/scripts/cycle-demo.js "$QA" runs/first-cycle
+pnpm ui schema workflow
+pnpm ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../studio/adapter.js
+```
+
+最后一条命令用于接入自己的项目。参考[工作流示例](examples/workflow.json)。可配置 project（相对路径的批量清单）、pairs（动态状态）或二者。纯静态工程的每一项都要有 target。混合工程允许只交付素材的条目，仅统计明确指定的目标与动态对照。对照和游戏须使用不同本地源。对照页应从冻结的设计输入构建。共用绘制引擎或组件的两端可能同时包含相同缺陷。
+
+- 不传适配器时只检测游戏。仅在命令行指定受信任的本地 Node 程序，它们拥有当前用户权限。[示例适配器](scripts/example-adapter.ts)接收一个请求 JSON 文件路径，内容有阶段、轮次、目标列表、可选交付目录和上一轮摘要路径。restore 负责挂载与绑定，repair 按失败项修复，也可接项目自己的编码 Agent。遇到未知问题以非零退出。修复时不得改动参考、时钟、选择器和阈值。
+- 有 project 时先列出缺图，用 `--provider PATH` 预演。缺图时停止交付。取得授权后用新目录，并追加 `--submit --id planet.moon,menu.coin`，只接受完整且准确的缺图归属列表。复用现有素材，修复阶段不重复付费生图。外部整张图集先运行 slice。独立素材自动打包再按坐标切出。
+- 每次点击前推进 stepMs，设计端依据两端点击次数差补齐模拟时间。CSS 动画按最后一步后的时间采样。存档、浏览器、字体及事件顺序需要相符。不同尺寸和时刻逐行列出。
+- 查看 frozen.json、suite.json、round-N/summary.json 和 cycle.json。要求退出码 0、状态 pass、全帧覆盖、目标齐全、审计通过、平均色差与变化像素占比均不高于 1%。失败重复、证据异常或达到 maxFixes（0 至 3 次）时停止。单张任意截图无法提供遮挡部分、交互逻辑和动画时间信息。

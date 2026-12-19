@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "maxFixes": 2,
+  "changedPct": 1,
+  "pairs": [
+    {
+      "id": "round-390",
+      "viewport": [390, 845],
+      "frame": { "epochMs": 1780000000000, "seed": 42, "advanceMs": 736, "stepMs": 48 },
+      "design": { "url": "http://127.0.0.1:4174/round", "ready": "[data-fixture]" },
+      "game": {
+        "url": "http://127.0.0.1:4173/",
+        "boot": "#start",
+        "clicks": ["#start"],
+        "ready": "#board"
+      }
+    }
+  ]
+}

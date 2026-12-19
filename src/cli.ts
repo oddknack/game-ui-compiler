@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { cycle, workflow } from './cycle.js'
 import { bake } from './bake.js'
 import { slice, slices } from './slice.js'
 import { readFile } from 'node:fs/promises'
@@ -14,6 +15,8 @@ async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
+      qa: { type: 'string' },
+      adapter: { type: 'string' },
       provider: { type: 'string' },
       env: { type: 'string' },
       submit: { type: 'boolean' },
@@ -26,11 +29,15 @@ async function main() {
   const [command, file, dir] = positionals
   if (values.help) {
     console.log(
-      'game-ui-compiler schema [project|atlas|slices] | bake SCREEN OUTPUT | slice MANIFEST OUTPUT | batch PROJECT OUTPUT [--plan-only] | unpack ATLAS OUTPUT | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
+      'game-ui-compiler schema [project|atlas|slices|workflow] | cycle WORKFLOW OUTPUT --qa PATH [--adapter PATH] | bake SCREEN OUTPUT | slice MANIFEST OUTPUT | batch PROJECT OUTPUT [--plan-only] | unpack ATLAS OUTPUT | plan|build|generate SCREEN OUTPUT [--provider PATH --env PATH --model NAME --id ID --submit]',
     )
     return
   }
   if (values['plan-only'] && command !== 'batch') throw Error('--plan-only requires batch')
+  if (command === 'cycle' && file && dir && positionals.length === 3) {
+    if (!values.qa) throw Error('Supply --qa PATH')
+    return cycle(resolve(file), resolve(dir), { ...values, qa: values.qa })
+  }
   if (values.submit && command !== 'generate') throw Error('--submit requires generate')
   if ((command === 'batch' || command === 'unpack') && file && dir && positionals.length === 3) {
     if (command === 'batch') await batch(resolve(file), resolve(dir), values['plan-only'])
@@ -42,18 +49,23 @@ async function main() {
   if (command === 'slice' && file && dir && positionals.length === 3)
     return slice(resolve(file), resolve(dir))
   if (command === 'schema') {
-    if (dir || (file && file !== 'project' && file !== 'atlas' && file !== 'slices'))
-      throw Error('Use schema [project|atlas|slices]')
+    if (
+      dir ||
+      (file && file !== 'project' && file !== 'atlas' && file !== 'slices' && file !== 'workflow')
+    )
+      throw Error('Use schema [project|atlas|slices|workflow]')
     console.log(
       JSON.stringify(
         z.toJSONSchema(
-          file === 'project'
-            ? project
-            : file === 'atlas'
-              ? atlasSchema
-              : file === 'slices'
-                ? slices
-                : schema,
+          file === 'workflow'
+            ? workflow
+            : file === 'project'
+              ? project
+              : file === 'atlas'
+                ? atlasSchema
+                : file === 'slices'
+                  ? slices
+                  : schema,
         ),
         null,
         2,

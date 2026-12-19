@@ -129,3 +129,26 @@ Target builds also emit `delivery/files.json` mapping asset IDs to filenames. Sh
 Use `target.clicks` for an ordered list of selectors from a real launch screen to the target, and `target.changedPct` for a second limit on the fraction of pixels with any visible change, in percent. These fields are passed to Game UI QA. Keep credentials and personal data out of targets.
 
 For stateful screens, use `target.storage` with synthetic string key/value pairs and `target.timeoutMs` for the readiness timeout. These values travel in the generated game suite. Never include login tokens or real player data.
+
+## Restore, measure and repair
+
+Build both tools with pnpm. Use a Game UI QA checkout with per-screen frame receipts. The offline demonstration creates a temporary local server, a synthetic sprite, an atlas, extracted layers, a design preview and a separate runtime stage. A simulated host style moves the icon by 42 px. The example adapter reads layout failures, restores the affected layer from agent.json and checks both sizes again. The demo fails unless both sizes first fail and then pass. Use a new output directory each time.
+
+```sh
+pnpm build
+QA=../game-ui-qa/dist/cli/index.js
+mkdir -p runs
+node .build/scripts/cycle-demo.js "$QA" runs/first-cycle
+pnpm ui schema workflow
+```
+
+For a real project, use [examples/workflow.json](examples/workflow.json) with your own local routes. Supply `project` (relative batch manifest), `pairs` (live frames), or both. Static entries need targets unless used as source bundles for a paired run. Only configured targets and pairs count toward acceptance. Each pair uses two different localhost origins. Author the design route from frozen design inputs. Sharing component artwork or a renderer limits which regressions the comparison can detect.
+
+```sh
+pnpm ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../studio/adapter.js
+```
+
+- Without an adapter the runner only measures the game. Pass trusted local Node programs on the command line. They run with your permissions. See [the sample adapter](scripts/example-adapter.ts). The single argument is a request JSON with phase, attempt, IDs, optional bundle directory and prior summary path. Restore mounts layers and binds controls. Repair reads the prior failures and can invoke your own coding agent. Exit nonzero on unknown failures. Never modify the reference, clocks, selectors or limits.
+- A project plans missing art first. Add `--provider PATH` for dry runs. Missing art blocks the build. Only after authorization, use a new output and append `--submit --id planet.moon,menu.coin` with exactly the missing owner IDs. Paid generation never repeats during repair. Existing source art is reused. Use `slice` first for external sprite sheets. The batch path packs and re-extracts authored sprites automatically.
+- For live frames, each click advances stepMs. The design clock compensates for a different number of clicks to reach the same simulation time. CSS animation time is relative to the final input. Match the save, browser, fonts and event sequence. Use separate rows for each size and timestamp.
+- Inspect frozen.json, suite.json, round-N/summary.json and cycle.json. Require exit zero, pass, full frames, every expected ID, successful audits, mean at most 1% and changed pixels at most 1%. Repeated failures, invalid evidence or exceeding maxFixes (0–3) block delivery. Rendering a single arbitrary screenshot cannot recover hidden layers, interactions or animation timing.

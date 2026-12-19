@@ -29,3 +29,7 @@ Use English TypeScript, strict types and pnpm. Keep pure validation separate fro
 - Add target.viewports, target.url and target.ready to each project entry. Keep reference hashes and game-suite.json outside the game. The preview suite cannot establish game fidelity.
 - Mount the generated runtime with trusted data and asset URLs. Retain data-layer on every node. Keep text, scores, selected states, navigation, accessibility and input bound to the game. Never ship a screenshot as a screen.
 - Run the independent game suite on at least two sizes and a non-default save. Report mean, peak, changed pixel share, hash failures and every audit failure. Confirm keyboard and touch activation before acceptance.
+
+## Automated cycles
+
+Use `pnpm ui schema workflow` and examples/workflow.json. Run the offline cycle demo in README before integrating a new adapter. Keep private inputs, saves, URLs, job receipts and outputs outside public commits. Check owner IDs and authorization before any submission. Use separate local origins for design and game. Frame receipts and hashes must match. A static bundle without a target has no acceptance score. Scope the adapter to the implementation, keep gameplay and data bindings intact, and stop if a safe targeted edit is unavailable. Report both the original and final results, all missing states and any shared rendering code.
