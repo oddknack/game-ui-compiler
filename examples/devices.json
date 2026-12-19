@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "screens": [
+    {
+      "file": "screen.json",
+      "target": {
+        "url": "http://127.0.0.1:5173/",
+        "ready": "[data-layer='play']",
+        "viewports": [
+          [390, 845],
+          [375, 667]
+        ],
+        "changedPct": 1,
+        "mean": 1
+      }
+    }
+  ]
+}

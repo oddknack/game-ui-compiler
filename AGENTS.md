@@ -10,6 +10,34 @@
 6. Compare the independent approved layout with actual DOM boxes in Game UI QA. Normalize coordinates to the stage, excluding letterboxing. Inspect the original reference separately. Report device sizes, error counts, artifact paths and unresolved visual differences.
 7. For repairs, adjust only the offending asset, geometry or renderer. Retry at most three times without paid regeneration. Stop on unchanged failures. Never rewrite expected data to make checks pass.
 
+Review qa.json alongside layout.json. Freeze them with the approved image. Define checks in element-local coordinates and reserve explicit peers with avoidOverlapWith. Compare actual dom.json with that frozen layout and inspect fallback glyphs separately.
+
+## Batch handoff protocol
+
+1. Read the project manifest. Create a screen specification and named text variants before art. Plan with `pnpm ui batch PROJECT OUT --plan-only`. Inspect generation.json, source/agent.json, wireframe.svg and the jobs for each owner. Resolve shared-output conflicts. A reuse entry costs no additional generation.
+2. Approve each sprite independently. Keep backgrounds free of controls and edit text through data. Run `pnpm ui batch PROJECT NEW_OUT`. Require exit zero, bundle.json and an audit for every page.
+3. Read layers in agent.json back to front. Use the absolute box once or compose localBox through the parent chain. Preserve aspect ratio, clipping, font files, action IDs, and the distinction between drawBox, alphaBox and hitBox. Never infer positions from preview.png when the data exists.
+4. Deliver atlas/ or the runtime screen and cut assets. Restore in a new directory with `pnpm ui unpack ATLAS_JSON NEW_OUT`. Compare the two rendered PNGs on the same browser with strict QA. Test button events and use the independent game captures for fidelity decisions. Record the build ID, viewport, font environment, uncovered states and any differences.
+
 ## Change the compiler
 
 Use English TypeScript, strict types and pnpm. Keep pure validation separate from filesystem, provider and browser operations. Update both README files, synthetic tests and examples when changing contracts. Run pnpm verify and pnpm demo. Keep real game assets, secrets and run logs out of commits. Use PRs and wait for both Node checks. Do not tag without an explicit release request.
+
+## Production handoff
+
+- Split transparent sheets with `slice` and audit IDs and margins. Missing gutters block delivery. Bake only individual nine-slice controls before freezing a target. Keep originals and receipts.
+- Add target.viewports, target.url and target.ready to each project entry. Keep reference hashes and game-suite.json outside the game. The preview suite cannot establish game fidelity.
+- Mount the generated runtime with trusted data and asset URLs. Retain data-layer on every node. Keep text, scores, selected states, navigation, accessibility and input bound to the game. Never ship a screenshot as a screen.
+- Run the independent game suite on at least two sizes and a non-default save. Report mean, peak, changed pixel share, hash failures and every audit failure. Confirm keyboard and touch activation before acceptance.
+
+## Automated cycles
+
+Use `pnpm ui schema workflow` and examples/workflow.json. Run the offline cycle demo in README before integrating a new adapter. Keep private inputs, saves, URLs, job receipts and outputs outside public commits. Check owner IDs and authorization before any submission. Use separate local origins for design and game. Frame receipts and hashes must match. A static bundle without a target has no acceptance score. Scope the adapter to the implementation, keep gameplay and data bindings intact, and stop if a safe targeted edit is unavailable. Report both the original and final results, all missing states and any shared rendering code.
+
+### Handoff checklist · 交接清单
+
+1. Pair Compiler v0.2.0 with QA v0.6.0. Run the offline demo from [the release notes](docs/releases/v0.2.0.md). Require two failed viewports followed by two passes. Use a new output path for every run.
+2. Run `pnpm ui cycle WORKFLOW OUT --qa PATH` with a trusted QA CLI. Add `--adapter PATH` only for authorized implementation changes. For every requested viewport verify IDs, full-frame coverage, frame receipts and SHA-256 references. Record cycle.json and the final round summary.
+3. Use a host-specific functional test for input and persistence. Record any uncertainty caused by shared rendering code.
+
+先运行[离线演示](docs/releases/v0.2.0.md)，确认两个尺寸均先失败再通过。每次使用新输出目录。默认只测游戏，获准修改后才传入项目适配器。核对每个尺寸的状态编号、完整画面、定帧回执和参考哈希，交付 cycle.json 与末轮摘要。单独验证交互和存档，注明两端共用组件可能遗漏的问题。遇到付费任务状态不明、参考变化或修复停滞时，保留证据并停止。
