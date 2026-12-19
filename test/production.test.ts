@@ -105,6 +105,8 @@ test('bake opaque nine-slice panels without holes, deduplicate sizes and preserv
           ready: '#game',
           changedPct: 1,
           clicks: ['#menu'],
+          storage: { progress: '11' },
+          timeoutMs: 12000,
           viewports: [[400, 480]],
         },
       },
@@ -116,6 +118,8 @@ test('bake opaque nine-slice panels without holes, deduplicate sizes and preserv
   assert.equal(files.panel0, 'panel0.webp')
   assert.equal(entry.limits.changedPct, 1)
   assert.deepEqual(entry.clicks, ['#menu'])
+  assert.deepEqual(entry.storage, { progress: '11' })
+  assert.equal(entry.timeoutMs, 12000)
   const expected = await readFile(join(folder, entry.reference))
   assert.equal(entry.referenceSha256, createHash('sha256').update(expected).digest('hex'))
   const layout = JSON.parse(await readFile(join(folder, entry.layout), 'utf8'))

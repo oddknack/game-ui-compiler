@@ -15,6 +15,8 @@ export const target = z.strictObject({
     .min(1)
     .max(24),
   waitMs: z.int().nonnegative().max(30000).optional(),
+  storage: z.record(z.string().min(1), z.string()).optional(),
+  timeoutMs: z.int().min(1).max(120000).optional(),
   clicks: z.array(z.string().min(1)).max(20).optional(),
   changedPct: z.number().min(0).max(100).optional(),
   mean: z.number().min(0).max(100).default(1),
@@ -72,6 +74,8 @@ export async function freeze(p: Plan, dir: string, spec: z.infer<typeof target>)
         ready: spec.ready,
         waitMs: spec.waitMs,
         clicks: spec.clicks,
+        storage: spec.storage,
+        timeoutMs: spec.timeoutMs,
         limits: { mean: spec.mean, changedPct: spec.changedPct },
         exactSize: true,
         reference: p.screen.id + '/' + stem + '.png',

@@ -105,3 +105,5 @@ pnpm ui build examples/art.json runs/art
 含 target 的构建还会输出 `delivery/files.json`，按素材 ID 查找交付文件。全不透明图使用无损 WebP，带透明度的图保留基准 PNG 原始字节。透明边缘换格式后，即使解码得到相同颜色，浏览器合成时也可能产生舍入差异。
 
 可用 `target.clicks` 按顺序填写从真实启动页进入目标屏幕的点击选择器，通过 `target.changedPct` 独立限制任意可见变化的像素占比，单位为百分比。两项均传给 Game UI QA 执行。清单内不要填写凭据或个人数据。
+
+不同进度的画面可在 `target.storage` 中添加模拟存档，键值均为字符串。用 `target.timeoutMs` 配置等待时长。这些字段会写入游戏验收清单，禁止填入真实玩家存档或登录令牌。

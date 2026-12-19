@@ -127,3 +127,5 @@ export function mount(host, data, getAssetURL, labels, onAction) {
 Target builds also emit `delivery/files.json` mapping asset IDs to filenames. Ship those files with the runtime. Opaque sprites use lossless WebP and sprites with alpha retain the reference PNG bytes. Re-encoding translucent edges can change browser rounding even when the decoded source colors match.
 
 Use `target.clicks` for an ordered list of selectors from a real launch screen to the target, and `target.changedPct` for a second limit on the fraction of pixels with any visible change, in percent. These fields are passed to Game UI QA. Keep credentials and personal data out of targets.
+
+For stateful screens, use `target.storage` with synthetic string key/value pairs and `target.timeoutMs` for the readiness timeout. These values travel in the generated game suite. Never include login tokens or real player data.
