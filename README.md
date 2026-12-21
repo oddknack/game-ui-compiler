@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Agent guide](AGENTS.md) · [CI](https://github.com/oddknack/game-ui-compiler/actions)
 
-[v0.3.0](docs/releases/v0.3.0.md) · Build from source with Bun 1.5.0+. For automated cycles, build [Game UI QA v0.7.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.7.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
+[v0.4.0](docs/releases/v0.4.0.md) · Build from source with Bun 1.5.0+. For automated cycles, build [Game UI QA v0.9.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.9.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
 
 Define geometry **before** requesting art. Compile a screen to a wireframe, isolated art jobs, a portable interactive HTML preview, a PNG and a [Game UI QA](https://github.com/oddknack/game-ui-qa) layout. Runs locally. Only the optional generator needs a provider.
 
@@ -20,7 +20,7 @@ bun run demo
 bun run verify
 ```
 
-Open `runs/demo/preview.html` and press Launch. Listen for `document.addEventListener('ui-action', e => console.log(e.detail.id))` to connect your game. The preview emits events and has no gameplay logic.
+Use `runs/demo/preview.html` as the Chromium target for automated capture and `ui-action` assertions. The host implements gameplay.
 
 ## Build a screen library
 
@@ -36,7 +36,7 @@ bun run ui schema atlas > runs/atlas.schema.json
 
 1. List up to 100 screens under `screens`. Each `file` is a relative JSON path under the project directory. Use simple directory names. For a second state, reuse the file, give it a unique `id` and override existing text slots in `text`. Keep art in the screen file's sibling `assets/` folder.
 2. Review `generation.json` before generating. Each screen gets a wireframe, an agent contract and isolated generation jobs under `source/`. For requests targeting the same file, identical prompts and parameters share an owner. The owner lists the job. Other states list it under `reuse`. Resolve conflicts before spending. Use the provider adapter below for missing inputs. Batch never submits a paid request.
-3. Build packs PNG sheets and immediately slices them back into independent PNGs. The browser renders from these slices. Open `index.html`, choose **Inspect**, then select a layer to see the source sprite and its design coordinates. **Play** opens the portable interactive preview. Keep fonts and art licensed. Keep the private source directory out of public exports.
+3. Build packs PNG sheets and immediately slices them back into independent PNGs. The browser renders from these slices. Read `bundle.json` for screen IDs and each screen’s `agent.json` for sprite references and design coordinates. Keep fonts and art licensed. Keep the private source directory out of public exports.
 4. To hand off, copy a screen's entire `atlas/` directory including its manifest, sheets and optional WOFF2 files. Unpack needs no source project or generator. Alternatively give an implementation agent `screen.json`, `assets/`, `agent.json`, `layout.json`, `qa.json` and an independently approved reference. Use `screen.json` for recompilation.
 
 | File               | Purpose                                                                                                                                                                                                                                                             |
