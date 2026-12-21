@@ -1,16 +1,10 @@
-import { handoff } from './handoff.js'
+import { handoff } from '../export/handoff.js'
 import { realpathSync } from 'node:fs'
-import { mkdir, writeFile, copyFile, realpath } from 'node:fs/promises'
-import { join, resolve, dirname } from 'node:path'
+import { mkdir, writeFile, copyFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import type { Plan } from './schema.js'
-export const json = (path: string, data: unknown) =>
-  writeFile(path, JSON.stringify(data, null, 2) + '\n')
-export async function local(folder: string, file: string) {
-  const path = await realpath(join(folder, file))
-  if (dirname(path) !== (await realpath(folder))) throw Error('Asset escapes input folder')
-  return path
-}
+import type { Plan } from '../core/schema.js'
+import { json, local } from '../shared/files.js'
 export async function plan({ screen: s, layout, options }: Plan, input: string, out: string) {
   await mkdir(join(out, 'jobs'), { recursive: true })
   await mkdir(join(out, 'refs'), { recursive: true })

@@ -1,8 +1,8 @@
 import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { json } from './plan.js'
-import type { Screen } from './schema.js'
+import { json } from '../shared/files.js'
+import type { Screen } from '../core/schema.js'
 
 // Only use this on PNGs emitted by unpack(), never on arbitrary source paths.
 // In Chromium, a lossless WebP can still round premultiplied colors differently

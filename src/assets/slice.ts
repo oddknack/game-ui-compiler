@@ -2,8 +2,8 @@ import { mkdir, readFile, realpath } from 'node:fs/promises'
 import { dirname, join, relative, sep } from 'node:path'
 import sharp from 'sharp'
 import { z } from 'zod'
-import { json } from './plan.js'
-import { schema } from './schema.js'
+import { json } from '../shared/files.js'
+import { schema } from '../core/schema.js'
 
 export const slices = z.strictObject({
   version: z.literal(1),

@@ -1,81 +1,14 @@
-import { isDeepStrictEqual } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve, relative, sep } from 'node:path'
 import { z } from 'zod'
 import { batch, project } from './batch.js'
-import { generate, json } from './plan.js'
+import { generate } from '../compiler/plan.js'
+import { json } from '../shared/files.js'
 
-const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,78}$/)
-const frame = z.strictObject({
-  epochMs: z
-    .int()
-    .min(60000)
-    .max(8640000000000000 - 120000),
-  seed: z.int().min(0).max(0xffffffff),
-  advanceMs: z.int().min(0).max(30000),
-  stepMs: z.int().min(0).max(30000).optional(),
-})
-const route = z.strictObject({
-  url: z.url().refine((s) => {
-    const u = new URL(s)
-    return (
-      ['http:', 'https:'].includes(u.protocol) &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) &&
-      !u.username &&
-      !u.password
-    )
-  }, 'Local previews only'),
-  ready: z.string().min(1),
-  boot: z.string().min(1).optional(),
-  clicks: z.array(z.string().min(1)).max(20).default([]),
-})
-const dim = z.int().min(1).max(4096)
-function designAdvance(s: {
-  frame: z.infer<typeof frame>
-  design: z.infer<typeof route>
-  game: z.infer<typeof route>
-}) {
-  return s.frame.advanceMs + (s.frame.stepMs ?? 0) * (s.game.clicks.length - s.design.clicks.length)
-}
-const pair = z
-  .strictObject({
-    id,
-    viewport: z.tuple([dim, dim]),
-    design: route,
-    game: route,
-    frame,
-    storage: z.record(z.string(), z.string()).optional(),
-    waitMs: z.int().min(0).max(30000).default(300),
-    timeoutMs: z.int().min(1000).max(120000).default(15000),
-    selectors: z.array(z.string().min(1)).max(200).optional(),
-  })
-  .superRefine((s, ctx) => {
-    const designMs = designAdvance(s)
-    if (designMs < 0 || designMs > 30000)
-      ctx.addIssue({ code: 'custom', message: 'Design time must be between 0 and 30000 ms' })
-    if (new URL(s.design.url).origin === new URL(s.game.url).origin)
-      ctx.addIssue({ code: 'custom', message: 'Separate design and game origins required' })
-  })
-export const workflow = z
-  .strictObject({
-    version: z.literal(1),
-    project: z
-      .string()
-      .regex(/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.json$/)
-      .optional(),
-    pairs: z.array(pair).min(1).max(100).optional(),
-    maxFixes: z.int().min(0).max(3).default(2),
-    changedPct: z.number().min(0).max(1).default(1),
-  })
-  .superRefine((v, ctx) => {
-    if (!v.pairs && !v.project)
-      ctx.addIssue({ code: 'custom', message: 'Specify project or pairs' })
-    const names = (v.pairs ?? []).map((s) => s.id.toLowerCase())
-    if (new Set(names).size !== names.length)
-      ctx.addIssue({ code: 'custom', message: 'Duplicate pair' })
-  })
+import { pair, id, route, designAdvance, workflow } from './workflow.js'
+import { verifyFrames, checkEvidence } from './evidence.js'
 export interface Settings {
   qa: string
   adapter?: string
@@ -91,52 +24,6 @@ const digest = async (file: string) =>
   createHash('sha256')
     .update(await readFile(file))
     .digest('hex')
-const item = z.object({
-  id,
-  status: z.enum(['pass', 'fail', 'error']),
-  frame: frame.extend({ boot: z.string().optional() }).optional(),
-  coverage: z.string().optional(),
-  failures: z.array(z.string()),
-  changedPct: z.number().finite().nonnegative().optional(),
-  mean: z.number().finite().nonnegative().optional(),
-  peak: z.number().finite().nonnegative().optional(),
-  auditStatus: z.string().optional(),
-  runtimeErrors: z.number().optional(),
-  error: z.string().optional(),
-})
-export function checkEvidence(raw: unknown, ids: string[], limit: number, reference = false) {
-  const result = z.object({ items: z.array(item) }).parse(raw)
-  if (result.items.length !== ids.length) throw Error('Incomplete suite')
-  for (const [i, r] of result.items.entries()) {
-    if (r.id !== ids[i] || r.status === 'error' || r.runtimeErrors !== 0)
-      throw Error('Invalid capture: ' + r.id + ' ' + (r.error ?? ''))
-    if (reference) {
-      if (r.status !== 'pass' || r.auditStatus !== 'pass')
-        throw Error('Design audit failed: ' + r.id)
-      continue
-    }
-    if (
-      r.coverage !== 'frame' ||
-      r.changedPct === undefined ||
-      r.mean === undefined ||
-      r.peak === undefined
-    )
-      throw Error('Missing full-frame evidence: ' + r.id)
-    if (
-      r.status === 'pass' &&
-      (r.auditStatus !== 'pass' || r.failures.length || r.changedPct > limit || r.mean > 1)
-    )
-      throw Error('Inconsistent evidence: ' + r.id)
-  }
-  return result.items
-}
-
-function verifyFrames(items: z.infer<typeof item>[], screens: { id: string }[]) {
-  for (const [i, screen] of screens.entries()) {
-    if ('frame' in screen && !isDeepStrictEqual(screen.frame, items[i].frame))
-      throw Error('Missing or inconsistent QA frame receipt: ' + screen.id)
-  }
-}
 function run(script: string, args: string[], allowDiff = false) {
   const result = spawnSync(process.execPath, [resolve(script), ...args], {
     stdio: 'inherit',

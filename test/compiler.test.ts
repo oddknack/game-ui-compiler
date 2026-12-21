@@ -4,9 +4,9 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
-import { parse } from '../src/schema.js'
-import { build, inspect } from '../src/render.js'
-import { plan, generate } from '../src/plan.js'
+import { parse } from '../src/core/schema.js'
+import { build, inspect } from '../src/compiler/render.js'
+import { plan, generate } from '../src/compiler/plan.js'
 const base = { version: 1, id: 'test', background: '#000000', designSize: [120, 120], assets: [] }
 const node = { id: 'tile', role: 'icon', box: [10, 10, 100, 100] }
 const folder = () => mkdtemp(join(tmpdir(), 'ui-test-'))

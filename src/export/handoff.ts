@@ -1,4 +1,4 @@
-import type { Element, Plan } from './schema.js'
+import type { Element, Plan } from '../core/schema.js'
 
 type Sprite = { id: string; width: number; height: number; visibleBox: number[] }
 

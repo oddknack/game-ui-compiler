@@ -1,8 +1,8 @@
 import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
-import { parse, type Screen } from './schema.js'
-import { json, local } from './plan.js'
+import { parse, type Screen } from '../core/schema.js'
+import { json, local } from '../shared/files.js'
 
 // Assemble one panel at 2x before compositing it into the screen. This keeps
 // browser rounding at fractional scales from opening seams between patches.

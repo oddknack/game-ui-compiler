@@ -1,16 +1,17 @@
-#!/usr/bin/env node
-import { cycle, workflow } from './cycle.js'
-import { bake } from './bake.js'
-import { slice, slices } from './slice.js'
+#!/usr/bin/env bun
+import { cycle } from './pipeline/cycle.js'
+import { workflow } from './pipeline/workflow.js'
+import { bake } from './assets/bake.js'
+import { slice, slices } from './assets/slice.js'
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { schema, parse } from './schema.js'
-import { generate, plan } from './plan.js'
-import { batch, project, restore } from './batch.js'
-import { atlasSchema } from './atlas.js'
-import { build, inspect } from './render.js'
+import { schema, parse } from './core/schema.js'
+import { generate, plan } from './compiler/plan.js'
+import { batch, project, restore } from './pipeline/batch.js'
+import { atlasSchema } from './assets/atlas.js'
+import { build, inspect } from './compiler/render.js'
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
