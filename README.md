@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Agent guide](AGENTS.md) · [CI](https://github.com/oddknack/game-ui-compiler/actions)
 
-[v0.2.0](docs/releases/v0.2.0.md) · Build from source with Bun 1.5.0+. For automated cycles, build [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
+[v0.3.0](docs/releases/v0.3.0.md) · Build from source with Bun 1.5.0+. For automated cycles, build [Game UI QA v0.7.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.7.0) alongside this checkout. [Run the offline repair demo](#restore-measure-and-repair).
 
 Define geometry **before** requesting art. Compile a screen to a wireframe, isolated art jobs, a portable interactive HTML preview, a PNG and a [Game UI QA](https://github.com/oddknack/game-ui-qa) layout. Runs locally. Only the optional generator needs a provider.
 
@@ -156,3 +156,7 @@ bun run ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../stud
 - A project plans missing art first. Add `--provider PATH` for dry runs. Missing art blocks the build. Only after authorization, use a new output and append `--submit --id planet.moon,menu.coin` with exactly the missing owner IDs. Paid generation never repeats during repair. Existing source art is reused. Use `slice` first for external sprite sheets. The batch path packs and re-extracts authored sprites automatically.
 - For live frames, each click advances stepMs. The design clock compensates for a different number of clicks to reach the same simulation time. CSS animation time is relative to the final input. Match the save, browser, fonts and event sequence. Use separate rows for each size and timestamp.
 - Inspect frozen.json, suite.json, round-N/summary.json and cycle.json. Require exit zero, pass, full frames, every expected ID, successful audits, mean at most 1% and changed pixels at most 1%. Repeated failures, invalid evidence or exceeding maxFixes (0–3) block delivery. Rendering a single arbitrary screenshot cannot recover hidden layers, interactions or animation timing.
+
+## Source layout
+
+Separate layout contracts, asset processing, compilation, preview, export and repair workflows. Keep file helpers independent of planning and validate QA evidence separately.

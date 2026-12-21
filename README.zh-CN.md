@@ -2,7 +2,7 @@
 
 [English](README.md) · [Agent 操作说明](AGENTS.md) · [持续集成](https://github.com/oddknack/game-ui-compiler/actions)
 
-[v0.2.0](docs/releases/v0.2.0.md) · 使用 Bun 1.5.0+ 从源码构建。在相邻目录构建 [Game UI QA v0.6.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.6.0) 后，可运行[离线自动修复演示](#自动还原检测和修复)。
+[v0.3.0](docs/releases/v0.3.0.md) · 使用 Bun 1.5.0+ 从源码构建。在相邻目录构建 [Game UI QA v0.7.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.7.0) 后，可运行[离线自动修复演示](#自动还原检测和修复)。
 
 **先确定布局，再生成素材。** 通过一份页面 JSON 输出线框图、独立生图任务、可交互的离线 HTML、PNG 和 [Game UI QA](https://github.com/oddknack/game-ui-qa) 布局。除了可选的生图服务，工具在本机运行。
 
@@ -131,3 +131,7 @@ bun run ui cycle ../studio/workflow.json runs/first --qa "$QA" --adapter ../stud
 - 有 project 时先列出缺图，用 `--provider PATH` 预演。缺图时停止交付。取得授权后用新目录，并追加 `--submit --id planet.moon,menu.coin`，只接受完整且准确的缺图归属列表。复用现有素材，修复阶段不重复付费生图。外部整张图集先运行 slice。独立素材自动打包再按坐标切出。
 - 每次点击前推进 stepMs，设计端依据两端点击次数差补齐模拟时间。CSS 动画按最后一步后的时间采样。存档、浏览器、字体及事件顺序需要相符。不同尺寸和时刻逐行列出。
 - 查看 frozen.json、suite.json、round-N/summary.json 和 cycle.json。要求退出码 0、状态 pass、全帧覆盖、目标齐全、审计通过、平均色差与变化像素占比均不高于 1%。失败重复、证据异常或达到 maxFixes（0 至 3 次）时停止。单张任意截图无法提供遮挡部分、交互逻辑和动画时间信息。
+
+## 源码结构
+
+分离布局校验、素材处理、编译、预览、导出与修复流程。文件操作和验收证据校验各自独立。

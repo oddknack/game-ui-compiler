@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0](https://github.com/oddknack/game-ui-compiler/releases/tag/v0.3.0) · 2026-12-21
+
+- Move builds, tests and packaging to Bun 1.5.0+.
+- Separate layout contracts, asset processing, compilation, preview, export and repair workflows. Keep file helpers independent of planning and validate QA evidence separately.
+
 ## [0.2.0](https://github.com/oddknack/game-ui-compiler/releases/tag/v0.2.0) · 2026-12-19
 
 - Compile multi-screen projects and verify adapter repairs against frozen full-frame references with Game UI QA v0.6.0.

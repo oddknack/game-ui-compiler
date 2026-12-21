@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { json } from '../src/plan.js'
+import { json } from '../src/shared/files.js'
 
 const [qa, dir] = process.argv.slice(2)
 if (!qa || !dir) throw Error('Specify the QA CLI and a fresh output directory')

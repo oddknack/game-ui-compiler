@@ -1,13 +1,14 @@
-import { deliver } from './delivery.js'
+import { deliver } from '../export/delivery.js'
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
-import { pack, unpack } from './atlas.js'
-import { json, plan } from './plan.js'
-import { build } from './render.js'
-import { parse, schema } from './schema.js'
-import { freeze, target } from './targets.js'
-import { gallery } from './review.js'
+import { pack, unpack } from '../assets/atlas.js'
+import { json } from '../shared/files.js'
+import { plan } from '../compiler/plan.js'
+import { build } from '../compiler/render.js'
+import { parse, schema } from '../core/schema.js'
+import { freeze, target } from '../export/targets.js'
+import { gallery } from '../preview/review.js'
 
 export const project = z.strictObject({
   version: z.literal(1),

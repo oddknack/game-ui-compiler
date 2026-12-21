@@ -1,6 +1,6 @@
 {
   "name": "game-ui-compiler",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Compile game screen layouts to art jobs, interactive previews and QA contracts.",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "game-ui-compiler": "./.build/src/cli.js"
   },
   "scripts": {
-    "build": "bun build src/cli.ts --target=bun --packages=external --outdir .build/src && bun build src/runtime.ts --target=browser --outdir .build/src",
+    "build": "bun build src/cli.ts --target=bun --packages=external --outdir .build/src && bun build src/preview/runtime.ts --target=browser --outdir .build/src",
     "check": "bun --bun tsc --noEmit && bun --bun prettier --check .",
     "format": "bun --bun prettier --write .",
     "test": "bun test --timeout 30000 ./test/*.test.ts",

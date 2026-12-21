@@ -3,8 +3,8 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import { z } from 'zod'
-import { json, local } from './plan.js'
-import { parse, schema, type Plan } from './schema.js'
+import { json, local } from '../shared/files.js'
+import { parse, schema, type Plan } from '../core/schema.js'
 
 const dim = z.int().min(1).max(8192)
 const frame = z.strictObject({

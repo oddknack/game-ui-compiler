@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { z } from 'zod'
-import type { Plan } from './schema.js'
-import { json } from './plan.js'
+import type { Plan } from '../core/schema.js'
+import { json } from '../shared/files.js'
 
 const dim = z.int().min(1).max(4096)
 export const target = z.strictObject({

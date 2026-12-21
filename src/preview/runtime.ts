@@ -1,5 +1,5 @@
 // Standalone browser module. Only pass compiler-validated layouts and trusted asset URLs.
-import type { handoff } from './handoff.js'
+import type { handoff } from '../export/handoff.js'
 type Data = ReturnType<typeof handoff>
 type Layer = Data['layers'][number]
 

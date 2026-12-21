@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os'
 import sharp from 'sharp'
 import { chromium } from 'playwright'
 import { pathToFileURL } from 'node:url'
-import { slice } from '../src/slice.js'
-import { bake } from '../src/bake.js'
-import { json } from '../src/plan.js'
-import { batch } from '../src/batch.js'
-import { parse } from '../src/schema.js'
+import { slice } from '../src/assets/slice.js'
+import { bake } from '../src/assets/bake.js'
+import { json } from '../src/shared/files.js'
+import { batch } from '../src/pipeline/batch.js'
+import { parse } from '../src/core/schema.js'
 import { createHash } from 'node:crypto'
 
 async function temp(t: { after: (fn: () => Promise<void>) => void }) {
@@ -138,7 +138,7 @@ test('bake opaque nine-slice panels without holes, deduplicate sizes and preserv
   await page.waitForFunction(() => 'mount' in globalThis)
   await page.evaluate((data) => {
     const mount = (
-      globalThis as unknown as { mount: typeof import('../src/runtime.js').createStage }
+      globalThis as unknown as { mount: typeof import('../src/preview/runtime.js').createStage }
     ).mount
     const ui = mount(
       data,
@@ -166,7 +166,7 @@ test('bake opaque nine-slice panels without holes, deduplicate sizes and preserv
 })
 
 test('delivery preserves transparent PNG bytes and lossless opaque colors', async (t) => {
-  const { deliver } = await import('../src/delivery.js')
+  const { deliver } = await import('../src/export/delivery.js')
   const dir = await temp(t)
   await mkdir(join(dir, 'assets'))
   const assets = []

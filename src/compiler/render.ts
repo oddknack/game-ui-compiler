@@ -1,13 +1,13 @@
-import { handoff } from './handoff.js'
-import { inspector } from './review.js'
-import { layerStyle } from './runtime.js'
+import { handoff } from '../export/handoff.js'
+import { inspector } from '../preview/review.js'
+import { layerStyle } from '../preview/runtime.js'
 import { copyFile, writeFile, readFile, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { chromium } from 'playwright'
-import { json, local } from './plan.js'
-import type { Plan } from './schema.js'
+import { json, local } from '../shared/files.js'
+import type { Plan } from '../core/schema.js'
 
 export async function inspect(input: string, { screen: s }: Plan) {
   const urls = new Map<string, string>()
@@ -119,7 +119,7 @@ export async function build(p: Plan, input: string, out: string) {
   )
   await copyFile(
     new URL(
-      import.meta.url.endsWith('.ts') ? '../.build/src/runtime.js' : './runtime.js',
+      import.meta.url.endsWith('.ts') ? '../../.build/src/runtime.js' : './runtime.js',
       import.meta.url,
     ),
     join(out, 'runtime.js'),

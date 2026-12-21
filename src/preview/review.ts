@@ -1,4 +1,4 @@
-import type { handoff } from './handoff.js'
+import type { handoff } from '../export/handoff.js'
 
 type Card = { id: string; designSize: number[]; layers: number; assets: number; sheets: string[] }
 const shell = (

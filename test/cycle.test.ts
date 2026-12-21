@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkEvidence, cycle, workflow } from '../src/cycle.js'
-import { json } from '../src/plan.js'
+import { checkEvidence } from '../src/pipeline/evidence.js'
+import { cycle } from '../src/pipeline/cycle.js'
+import { workflow } from '../src/pipeline/workflow.js'
+import { json } from '../src/shared/files.js'
 
 const pair = {
   id: 'map',
