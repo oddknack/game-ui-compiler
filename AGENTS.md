@@ -1,5 +1,21 @@
 # Agent operating guide
 
+## Game Kit development principles
+
+Apply these rules to every new feature and change in this tool.
+
+- **Agent-first.** Design the workflow for an AI agent. Document required inputs, expected outputs and how to recover from failures.
+- **CLI-first.** Expose every tool operation through a command. Accept arguments, files or standard input so an agent can run it without prompts.
+- **Machine-readable results.** Prefer stable JSON for structured results. Document exit codes, keep diagnostics separate from machine-readable output and identify the failed input and corrective action in errors.
+- **Headless execution.** Support unattended runs in CI. Test the complete command with synthetic inputs and verify its output and exit status without manual interaction.
+- **Feature-based architecture.** Group implementation and tests by capability. Keep CLI entry points thin and share only code with a clear common purpose.
+- **Bun and TypeScript.** Use Bun, strict TypeScript and the committed `bun.lock` for tool development, builds and tests. Preserve the host game's runtime and package manager.
+- **No manual tool UI.** Do not add dashboards, editors, control panels, interactive report sites or generated pages for manual inspection. Keep game entry points, automated rendering targets and static evidence such as screenshots and diffs when the workflow needs them.
+
+## Scope for this tool
+
+Keep screen discovery in `bundle.json` and layer geometry and asset references in `agent.json`. Keep `preview.html` for Chromium rendering, capture and input checks. Do not restore the batch navigation page or layer inspector.
+
 ## Compile a project
 
 1. Read README.md and examples/screen.json. Keep each private project outside the checkout. Confirm the design canvas, reference rights, text states, action IDs and target devices. Record assumptions.
