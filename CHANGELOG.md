@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.0](https://github.com/oddknack/game-ui-compiler/releases/tag/v0.4.0) · 2026-12-21
+
+- Batch builds no longer emit a navigation page or layer inspector. Read `bundle.json` and each screen’s `agent.json` instead. Chromium uses `preview.html` for automated rendering, input and QA.
+
 ## [0.3.0](https://github.com/oddknack/game-ui-compiler/releases/tag/v0.3.0) · 2026-12-21
 
 - Move builds, tests and packaging to Bun 1.5.0+.

@@ -1,8 +1,7 @@
 import { handoff } from '../export/handoff.js'
-import { inspector } from '../preview/review.js'
 import { layerStyle } from '../preview/runtime.js'
 import { copyFile, writeFile, readFile, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { chromium } from 'playwright'
@@ -110,13 +109,6 @@ export async function build(p: Plan, input: string, out: string) {
   await json(join(out, 'inspection.json'), report)
   const data = handoff(p, report)
   await json(join(out, 'agent.json'), data)
-  await writeFile(
-    join(out, 'inspect.html'),
-    inspector(
-      data,
-      resolve(input) === resolve(out, 'assets') ? undefined : Object.fromEntries(urls),
-    ),
-  )
   await copyFile(
     new URL(
       import.meta.url.endsWith('.ts') ? '../../.build/src/runtime.js' : './runtime.js',

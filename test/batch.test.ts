@@ -78,7 +78,7 @@ test('lossless sheets restore independent PNGs and detect altered pixels or inva
   await json(file, combined)
   await assert.rejects(unpack(file, join(dir, 'incomplete')), /Missing frames/)
 })
-test('two states rebuild without originals, report absolute geometry, permit inspection and preserve actions', async (t) => {
+test('two states rebuild without originals, report absolute geometry, export layer metadata and preserve actions', async (t) => {
   const { dir } = await setup(t),
     out = join(dir, 'output'),
     manifest = join(dir, 'project.json')
@@ -105,15 +105,24 @@ test('two states rebuild without originals, report absolute geometry, permit ins
     await readFile(join(replay, 'preview.png')),
     await readFile(join(out, 'again', 'preview.png')),
   )
+  const bundle = JSON.parse(await readFile(join(out, 'bundle.json'), 'utf8'))
+  assert.equal(bundle.screens.length, 2)
+  const agent: ReturnType<typeof handoff> = JSON.parse(
+    await readFile(join(replay, 'agent.json'), 'utf8'),
+  )
+  const icon = agent.layers.find((layer) => layer.id === 'coinArt')
+  assert.equal(icon?.x, 60)
+  assert.equal(agent.assets.find((asset) => asset.id === icon?.asset)?.file, 'coin.png')
+  for (const file of [
+    join(out, 'index.html'),
+    join(out, 'again', 'inspect.html'),
+    join(replay, 'inspect.html'),
+  ]) {
+    await assert.rejects(readFile(file), { code: 'ENOENT' })
+  }
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } })
-    await page.goto(pathToFileURL(join(out, 'index.html')).href)
-    assert.equal(await page.locator('section').count(), 2)
-    await page.goto(pathToFileURL(join(replay, 'inspect.html')).href)
-    await page.selectOption('#layers', { label: 'coinArt · icon' })
-    assert.match(await page.innerText('#info'), /"x": 60/)
-    assert.equal(await page.innerText('#links'), 'coin.png')
     await page.goto(pathToFileURL(join(replay, 'preview.html')).href)
     await page.evaluate(() =>
       document.addEventListener('ui-action', (e) => {

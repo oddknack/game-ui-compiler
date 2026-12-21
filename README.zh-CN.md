@@ -2,7 +2,7 @@
 
 [English](README.md) · [Agent 操作说明](AGENTS.md) · [持续集成](https://github.com/oddknack/game-ui-compiler/actions)
 
-[v0.3.0](docs/releases/v0.3.0.md) · 使用 Bun 1.5.0+ 从源码构建。在相邻目录构建 [Game UI QA v0.7.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.7.0) 后，可运行[离线自动修复演示](#自动还原检测和修复)。
+[v0.4.0](docs/releases/v0.4.0.md) · 使用 Bun 1.5.0+ 从源码构建。在相邻目录构建 [Game UI QA v0.9.0](https://github.com/oddknack/game-ui-qa/releases/tag/v0.9.0) 后，可运行[离线自动修复演示](#自动还原检测和修复)。
 
 **先确定布局，再生成素材。** 通过一份页面 JSON 输出线框图、独立生图任务、可交互的离线 HTML、PNG 和 [Game UI QA](https://github.com/oddknack/game-ui-qa) 布局。除了可选的生图服务，工具在本机运行。
 
@@ -20,7 +20,7 @@ bun run demo
 bun run verify
 ```
 
-打开 `runs/demo/preview.html`，点击 Launch。宿主可通过 `document.addEventListener('ui-action', e => console.log(e.detail.id))` 监听动作。预览只发事件，游戏逻辑由宿主实现。
+Chromium 加载 `runs/demo/preview.html` 自动截图并验证 `ui-action` 事件。游戏逻辑由宿主实现。
 
 ## 批量生成和还原页面
 
@@ -36,7 +36,7 @@ bun run ui schema atlas > runs/atlas.schema.json
 
 1. 在 `screens` 中列出最多 100 个页面。`file` 是项目目录内的相对路径。每个页面的素材放在同级 `assets/`。同一页可以用新的 `id` 和 `text` 覆盖已有文字，批量验证不同进度和语言。
 2. 先看 `generation.json` 和各页面 `source/` 里的线框图、Agent 数据与独立生图任务。写入同一文件且参数相同的任务会指定一个负责人，其余状态通过 `reuse` 引用。参数冲突会报错。缺图时用下文的生图适配器。批量命令本身不会提交付费任务。
-3. 编译器把素材排入 PNG 图集，再按坐标切回独立 PNG，用实际切片渲染页面。打开 `index.html`，点击 **Inspect**，选择图层可查看数据、下载对应素材。**Play** 打开可点击预览。公开交付前核对素材和字体授权，避免把私有提示词和参考图一起公开。
+3. 编译器把素材排入 PNG 图集，再按坐标切回独立 PNG，用实际切片渲染页面。从 `bundle.json` 获取各屏编号，再读取每屏的 `agent.json` 获取图层坐标和素材引用。公开交付前核对素材和字体授权，避免把私有提示词和参考图一起公开。
 4. 交接时只需复制整个 `atlas/`，包含清单、图集和可选的 WOFF2 字体。解包不需要原工程和生图服务。也可以直接把 `screen.json`、`assets/`、`agent.json`、`layout.json`、`qa.json` 和已审核参考图交给实现 Agent。重新编译时使用 `screen.json`。
 
 | 文件               | 用途                                                                                                                                                |

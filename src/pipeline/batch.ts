@@ -1,5 +1,5 @@
 import { deliver } from '../export/delivery.js'
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, realpath } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { pack, unpack } from '../assets/atlas.js'
@@ -8,7 +8,6 @@ import { plan } from '../compiler/plan.js'
 import { build } from '../compiler/render.js'
 import { parse, schema } from '../core/schema.js'
 import { freeze, target } from '../export/targets.js'
-import { gallery } from '../preview/review.js'
 
 export const project = z.strictObject({
   version: z.literal(1),
@@ -127,6 +126,5 @@ export async function batch(file: string, out: string, planning = false) {
     await json(join(out, 'bundle.json'), { version: 1, screens: results })
     if (games.length) await json(join(out, 'game-suite.json'), { screens: games })
     await json(join(out, 'suite.json'), { baseUrl: 'http://127.0.0.1:4173', screens: tests })
-    await writeFile(join(out, 'index.html'), gallery(results))
   }
 }

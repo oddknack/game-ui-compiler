@@ -36,7 +36,7 @@ Use `bun run ui schema workflow` and examples/workflow.json. Run the offline cyc
 
 ### Handoff checklist · 交接清单
 
-1. Pair Compiler v0.3.0 with QA v0.7.0. Run the offline demo from [README](README.md#restore-measure-and-repair). Require two failed viewports followed by two passes. Use a new output path for every run.
+1. Pair Compiler v0.4.0 with QA v0.9.0. Run the offline demo from [README](README.md#restore-measure-and-repair). Require two failed viewports followed by two passes. Use a new output path for every run.
 2. Run `bun run ui cycle WORKFLOW OUT --qa PATH` with a trusted QA CLI. Add `--adapter PATH` only for authorized implementation changes. For every requested viewport verify IDs, full-frame coverage, frame receipts and SHA-256 references. Record cycle.json and the final round summary.
 3. Use a host-specific functional test for input and persistence. Record any uncertainty caused by shared rendering code.
 
